@@ -1,0 +1,108 @@
+.thanks-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.thanks-wrapper {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: clamp(24px, 8vw, 110px);
+  position: relative;
+  background:
+    linear-gradient(90deg, rgba(10, 18, 7, 0.92), rgba(10, 18, 7, 0.5)),
+    url('/IMG/mountain-clouds.jpg') center / cover;
+}
+
+.thanks-maskot {
+  bottom: 0;
+  height: min(92vh, 820px);
+  object-fit: contain;
+  object-position: bottom right;
+  pointer-events: none;
+  position: absolute;
+  right: 3vw;
+  width: auto;
+  z-index: 0;
+}
+
+.thanks-card {
+  background: var(--ink);
+  color: var(--cream);
+  max-width: 760px;
+  padding: clamp(30px, 7vw, 80px);
+  position: relative;
+  z-index: 1;
+}
+.thanks-card h1 {
+  font-size: clamp(48px, 8vw, 100px);
+  letter-spacing: -0.08em;
+  line-height: 0.88;
+  margin: 0 0 10px;
+}
+.thanks-card p {
+  color: var(--muted-light);
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 500px;
+}
+.thanks-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+.btn-home,
+.btn-contact {
+  padding: 14px 20px;
+  overflow: hidden;
+  position: relative;
+  transition:
+    color 0.35s ease,
+    border-color 0.35s ease;
+  z-index: 0;
+}
+.btn-home::before,
+.btn-contact::before {
+  content: '';
+  inset: 0;
+  position: absolute;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+  z-index: -1;
+}
+.btn-home {
+  background: var(--sun);
+  color: var(--ink);
+}
+.btn-home::before {
+  color: var(--sun-light);
+  background: var(--cream);
+}
+.btn-contact {
+  border: 1px solid var(--cream);
+  color: var(--cream);
+}
+.btn-contact::before {
+  color: var(--cream);
+  background: var(--sun-light);
+}
+.btn-home:hover::before,
+.btn-home:focus-visible::before,
+.btn-contact:hover::before,
+.btn-contact:focus-visible::before {
+  transform: scaleX(1);
+}
+
+@media (max-width: 600px) {
+  .thanks-maskot {
+    height: 48vh;
+    opacity: 0.35;
+    right: -12vw;
+  }
+}

@@ -9,5 +9,5 @@
     </section>
   </main>
 </template>
-<style src="../styles/shared.css"></style>
-<style scoped src="../styles/error.css"></style>
+<style src="../assets/styles/shared.css"></style>
+<style scoped src="../assets/styles/error.css"></style>

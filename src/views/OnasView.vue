@@ -1,6 +1,6 @@
 <script setup>
-import Navbar from '../components/Navbar.vue'
-import FooterSection from '../components/FooterSection.vue'
+import Navbar from '../components/layout/Navbar.vue'
+import FooterSection from '../components/layout/FooterSection.vue'
 </script>
 
 <template>
@@ -67,5 +67,5 @@ import FooterSection from '../components/FooterSection.vue'
   <FooterSection />
 </template>
 
-<style src="../styles/shared.css"></style>
-<style scoped src="../styles/onas.css"></style>
+<style src="../assets/styles/shared.css"></style>
+<style scoped src="../assets/styles/onas.css"></style>

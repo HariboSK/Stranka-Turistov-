@@ -1,3 +1,10 @@
+<script setup>
+import { ref } from 'vue'
+import { useAuthStore } from '../stores/auth'
+
+const authStore = useAuthStore()
+</script>
+
 <template>
   <div id="admin-panel" class="admin-panel">
     <!-- Header -->
@@ -5,7 +12,7 @@
       <div class="admin-header-content">
         <img src="/IMG/navbar/logo.webp" alt="Logo" class="admin-logo" />
         <h1>Admin Panel - Klátovskí turisti</h1>
-        <button id="logout-btn" class="btn-logout">Odhlásiť sa</button>
+        <button id="logout-btn" class="btn-logout" @click="authStore.logout">Odhlásiť sa</button>
       </div>
     </header>
 
@@ -178,5 +185,5 @@
   <!-- Admin JavaScript -->
 </template>
 
-<style src="../styles/shared.css"></style>
-<style scoped src="../styles/admin.css"></style>
+<style src="../assets/styles/shared.css"></style>
+<style scoped src="../assets/styles/admin.css"></style>

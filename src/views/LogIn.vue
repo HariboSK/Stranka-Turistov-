@@ -1,32 +1,30 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+import { registerUser } from '../services/authService'
 
 const activeForm = ref('login')
 const errorMessage = ref('')
 const isSubmitting = ref(false)
 const router = useRouter()
+const authStore = useAuthStore()
 
 async function submitAuth(event) {
   errorMessage.value = ''
   isSubmitting.value = true
 
   const form = event.currentTarget
-  const formData = new FormData(form)
-  const endpoint = activeForm.value === 'login' ? '/api/auth/login' : '/api/auth/register'
+  const credentials = Object.fromEntries(new FormData(form))
 
   try {
-    const response = await fetch(endpoint, {
-      body: JSON.stringify(Object.fromEntries(formData)),
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      method: 'POST'
-    })
-    const result = await response.json()
-
-    if (!response.ok) {
-      throw new Error(result.message || 'Prihlásenie sa nepodarilo.')
+    if (activeForm.value === 'login') {
+      await authStore.login(credentials)
+      await router.push(authStore.isAdmin ? '/admin/panel' : '/user')
+      return
     }
+
+    const result = await registerUser(credentials)
 
     if (result.role === 'admin') {
       await router.push('/admin/panel')
@@ -45,6 +43,10 @@ async function submitAuth(event) {
 
 <template>
   <main class="auth-page">
+    <RouterLink to="/" class="auth-back-link">
+      <span aria-hidden="true">←</span>
+      Späť na hlavnú stránku
+    </RouterLink>
     <section class="auth-card">
       <img src="/IMG/maskot/FormularMaskot.png" alt="MaskotLogIn" class="form-mascot" aria-hidden="true" />
       <RouterLink to="/" class="auth-logo-link">
@@ -94,5 +96,5 @@ async function submitAuth(event) {
   </main>
 </template>
 
-<style src="../styles/shared.css"></style>
-<style scoped src="../styles/auth.css"></style>
+<style src="../assets/styles/shared.css"></style>
+<style scoped src="../assets/styles/auth.css"></style>

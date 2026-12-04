@@ -209,7 +209,7 @@ button {
   content-visibility: auto;
   contain-intrinsic-size: 800px;
   opacity: 0;
-  transform: translateX(-70px);
+  transform: translateY(36px);
   transition:
     opacity 0.7s ease,
     transform 0.7s ease;
@@ -229,30 +229,9 @@ button {
   min-height: 260px;
 }
 
-#akcie.deferred-section,
-#trasy.deferred-section {
-  transform: translateX(70px);
-}
-
-.wave-top.deferred-section,
-.footer-section.deferred-section {
-  transform: translateY(36px);
-}
-
 .deferred-section.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-#akcie.deferred-section.is-visible,
-#trasy.deferred-section.is-visible {
-  transform: translateX(0);
-}
-
-#o-nas.deferred-section.is-visible,
-#galeria.deferred-section.is-visible,
-#kontakt.deferred-section.is-visible {
-  transform: translateX(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -430,7 +409,8 @@ button {
 }
 .event-meta {
   display: flex;
-  font: 10px monospace;
+  font: 20px monospace;
+  color: var(--forest);
   gap: 28px;
   margin-top: 27px;
 }
@@ -600,6 +580,9 @@ button {
 .contact {
   background: var(--ink);
   color: var(--cream);
+  margin-bottom: -3px;
+  position: relative;
+  z-index: 3;
 }
 .contact .section-label {
   color: var(--sun);
@@ -1037,6 +1020,7 @@ button {
   background: var(--paper);
   height: 100px;
   margin-bottom: -1px;
+  margin-top: -5px;
   overflow: hidden;
   position: relative;
   width: 100%;
@@ -1268,7 +1252,7 @@ body:has(.section-pad) .wave-top {
   border-top: 1px solid var(--line);
   display: flex;
   flex-wrap: wrap;
-  font: 10px monospace;
+  font: 20px monospace;
   gap: 14px;
   margin-top: 18px;
   padding-top: 13px;
@@ -1286,7 +1270,7 @@ body:has(.section-pad) .wave-top {
   color: var(--moss);
   display: flex;
   flex-direction: column;
-  font-size: 11px;
+  font-size: 17px;
   gap: 3px;
   line-height: 1.4;
   padding-left: 9px;
@@ -1331,13 +1315,27 @@ body:has(.section-pad) .wave-top {
 
 .routes {
   align-items: stretch;
-  grid-template-columns: minmax(280px, 0.75fr) minmax(420px, 1.25fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.routes > div:first-child {
+.routes-list {
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+.route-item {
+  align-items: center;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: clamp(24px, 5vw, 70px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.8fr);
+  padding: 28px 0;
+}
+
+.route-card {
+  border-left: 3px solid var(--sun);
+  padding: 12px 0 12px 26px;
 }
 
 .routes-intro {
@@ -1349,7 +1347,7 @@ body:has(.section-pad) .wave-top {
 .route-facts {
   border-top: 1px solid var(--line);
   display: flex;
-  gap: 100px;
+  gap: clamp(16px, 3vw, 60px);
   margin-top: 28px;
   padding-top: 18px;
 }
@@ -1371,20 +1369,21 @@ body:has(.section-pad) .wave-top {
 }
 
 .route-map {
-  min-height: 440px;
+  height: 320px;
   position: relative;
+  width: 100%;
 }
 
 .map-placeholder {
   height: 100%;
-  min-height: 440px;
+  min-height: 0;
   overflow: hidden;
   position: relative;
 }
 
 .map-placeholder > img {
   height: 100%;
-  min-height: 440px;
+  min-height: 0;
   object-fit: cover;
   width: 100%;
 }
@@ -1432,7 +1431,7 @@ body:has(.section-pad) .wave-top {
 .route-map iframe {
   border: 0;
   height: 100%;
-  min-height: 440px;
+  min-height: 0;
   width: 100%;
 }
 
@@ -1567,18 +1566,14 @@ body:has(.section-pad) .wave-top {
     display: block;
   }
 
+  .route-item {
+    display: block;
+  }
+
   .route-map {
+    height: 280px;
     margin-top: 35px;
-    min-height: 320px;
-  }
-
-  .route-map iframe {
-    min-height: 320px;
-  }
-
-  .map-placeholder,
-  .map-placeholder > img {
-    min-height: 320px;
+    position: relative;
   }
 
   .event-row {

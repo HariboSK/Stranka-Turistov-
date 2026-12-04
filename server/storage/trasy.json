@@ -1,0 +1,22 @@
+[
+  {
+    "nazov": "Trasa 1",
+    "zvyraznene": "Klátova Nová Ves",
+    "dlzka": "12,4 km",
+    "cas": "4 h",
+    "narocnost": "stredná",
+    "odkazMapy": "https://mapy.com/s/furabejuso",
+    "info": "Informácie o trase.",
+    "popis": "Popis prvej trasy."
+  },
+  {
+    "nazov": "Trasa 2",
+    "zvyraznene": "Topoľčany",
+    "dlzka": "8 km",
+    "cas": "2 h",
+    "narocnost": "ľahká",
+    "odkazMapy": "https://mapy.com/",
+    "info": "Informácie o druhej trase.",
+    "popis": "Popis druhej trasy."
+  }
+]

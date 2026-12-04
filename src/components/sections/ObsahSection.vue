@@ -25,7 +25,7 @@ const obsah = {
         <h2>{{obsah.nazov}}<br /><em>{{obsah.zvyraznene}}</em></h2>
         <div>
           <p>{{obsah.popisok}}</p>
-          <a class="text-link" href="/OnasView.html">Spoznaj nás bližšie <span>↗</span></a>
+          <RouterLink class="text-link" to="/onas">Spoznaj nás bližšie</RouterLink>
         </div>
       </div>
       <div class="stats">

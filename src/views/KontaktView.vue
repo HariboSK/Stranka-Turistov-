@@ -1,6 +1,36 @@
 <script setup>
-import Navbar from '../components/Navbar.vue'
-import FooterSection from '../components/FooterSection.vue'
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import Navbar from '../components/layout/Navbar.vue'
+import FooterSection from '../components/layout/FooterSection.vue'
+import { sendContactMessage } from '../services/contactService'
+
+const router = useRouter()
+const formError = ref('')
+const isSubmitting = ref(false)
+
+async function submitContact(event) {
+  const form = event.currentTarget
+  if (!form.reportValidity()) return
+
+  formError.value = ''
+  isSubmitting.value = true
+
+  try {
+    const formData = new FormData(form)
+    const payload = Object.fromEntries(formData.entries())
+    payload.consent = formData.has('consent')
+
+    await sendContactMessage(payload)
+
+    form.reset()
+    await router.push('/dakujeme')
+  } catch (error) {
+    formError.value = error instanceof Error ? error.message : 'Nastala chyba pri odosielaní.'
+  } finally {
+    isSubmitting.value = false
+  }
+}
 </script>
 
 <template>
@@ -16,7 +46,7 @@ import FooterSection from '../components/FooterSection.vue'
         </p>
 
         <div class="kontakt-container">
-          <form class="contact-form" id="contactForm" novalidate>
+          <form class="contact-form" id="contactForm" novalidate @submit.prevent="submitContact">
             <div class="form-group">
               <label for="name">Meno</label>
               <input type="text" id="name" name="name" required />
@@ -53,7 +83,10 @@ import FooterSection from '../components/FooterSection.vue'
               <label for="consent" class="checkbox-label">Súhlasím so spracovaním mojich osobných údajov</label>
               <small class="error-message" id="consentError"></small>
             </div>
-            <button type="submit" class="btn-submit">Poslať správu</button>
+            <button type="submit" class="btn-submit" :disabled="isSubmitting">
+              {{ isSubmitting ? 'Odosielam...' : 'Poslať správu' }}
+            </button>
+            <p v-if="formError" class="error-message" role="alert">{{ formError }}</p>
           </form>
           <img
             src="/IMG/maskot/MaskotKontaktPage.png"
@@ -68,5 +101,5 @@ import FooterSection from '../components/FooterSection.vue'
   <FooterSection />
 </template>
 
-<style src="../styles/shared.css"></style>
-<style scoped src="../styles/kontakt.css"></style>
+<style src="../assets/styles/shared.css"></style>
+<style scoped src="../assets/styles/kontakt.css"></style>

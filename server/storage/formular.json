@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "name": "admin",
+    "email": "admin@admin.com",
+    "phone": "421 949999999",
+    "subject": "informacie",
+    "message": "dasdadads",
+    "consent": true,
+    "submittedAt": "2026-12-04T14:57:05.348Z"
+  }
+]

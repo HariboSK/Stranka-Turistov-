@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "role": "admin",
+    "meno": "admin",
+    "priezvisko": "admin",
+    "email": "admin@example.com",
+    "heslo": "heslo123"
+  },
+  {
+    "id": 2,
+    "role": "user",
+    "meno": "Jozef",
+    "priezvisko": "Novák",
+    "email": "jozef.novak@example.com",
+    "heslo": "heslo456"
+  }
+]

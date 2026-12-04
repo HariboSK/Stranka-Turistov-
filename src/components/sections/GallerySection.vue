@@ -1,0 +1,59 @@
+<script setup>
+import { onMounted, ref } from 'vue'
+import { fetchGalleryPhotos } from '../../services/galleryService'
+
+const activePhoto = ref(0)
+const errorMessage = ref('')
+const photos = ref([])
+const loading = ref(true)
+  
+onMounted(async () => {
+  try {
+    photos.value = await fetchGalleryPhotos()
+  } catch (error) {
+    errorMessage.value = error instanceof Error ? error.message : 'Nastala chyba.'
+  } finally {
+    loading.value = false
+  }
+})
+
+function showPhoto(direction) {
+  const count = photos.value.length
+  if (count === 0) return
+
+  activePhoto.value = (activePhoto.value + direction + count) % count
+}
+
+</script>
+<template>
+  <section id="galeria" class="gallery-section section-pad deferred-section">
+    <div class="section-label">03 / Z NAŠICH CIEST</div>
+
+    <p v-if="loading">Načítavam galériu…</p>
+    <p v-else-if="errorMessage" role="alert">{{ errorMessage }}</p>
+    <p v-else-if="photos.length === 0">Galéria je prázdna.</p>
+
+    <template v-else>
+      <div class="gallery-heading">
+        <h2>Miesta,<br /><em>ktoré zostanú.</em></h2>
+        <div class="gallery-controls">
+          <button type="button" aria-label="Predchádzajúca fotografia" @click="showPhoto(-1)">←</button>
+          <span>{{ String(activePhoto + 1).padStart(2, '0') }} / {{ String(photos.length).padStart(2, '0') }}</span>
+          <button type="button" aria-label="Ďalšia fotografia" @click="showPhoto(1)">→</button>
+        </div>
+      </div>
+
+      <figure class="gallery-frame">
+        <img :src="photos[activePhoto].src" :alt="photos[activePhoto].title" loading="lazy" />
+        <figcaption>
+          <span>{{ photos[activePhoto].title }}</span>
+          <span>KST KOSTRÍN</span>
+        </figcaption>
+      </figure>
+    </template>
+
+    <RouterLink class="text-link" to="/galeria">
+      Pozrieť celú galériu<span>↗</span>
+    </RouterLink>
+  </section>
+</template>

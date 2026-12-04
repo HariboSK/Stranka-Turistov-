@@ -1,0 +1,47 @@
+[
+  { "date": "4.12.2026", 
+    "month": "MAR", 
+    "title": "Rodinný výlet do Čičmian", 
+    "category": "Rodinný výlet", 
+    "text": "Ľahká trasa plná dreveníc, príbehov a dobrého vzduchu. Vhodné pre malých aj veľkých turistov.", 
+    "place": "Čičmany", 
+    "time": "20:36", 
+    "meeting": "Obecný úrad", 
+    "entry": "Vstup voľný", 
+    "route": "Ľahká trasa", 
+    "bring": "Pevnú obuv, vodu, desiatu a oblečenie podľa počasia.", 
+    "image": "/IMG/vtacnik.webp", 
+    "source": "KST Kostrín", 
+    "sourceUrl": "#" 
+  },
+
+  { "date": "05.05.2027", 
+    "month": "MÁJ", 
+    "title": "Výlet k vodopádu", 
+    "category": "Prírodná túra", 
+    "text": "Prechádzka k vodopádu s krátkou prestávkou na fotenie a oddych v prírode.", 
+    "place": "Lúčanský vodopád", 
+    "time": "10:00", 
+    "meeting": "Parkovisko pri obci", 
+    "entry": "Vstup voľný", 
+    "route": "Stredne ľahká trasa", 
+    "image": "/IMG/lake-8305673.jpg", 
+    "source": "KST Kostrín", 
+    "sourceUrl": "#" 
+  },
+
+  { "date": "20.06.2027", 
+    "month": "JÚN", 
+    "title": "Túra na Strážov", 
+    "category": "Horská túra", 
+    "text": "Horský deň s výhľadmi na celý región. Trasa je vhodná pre turistov so základnou kondíciou.", 
+    "place": "Zliechov – Strážov", 
+    "time": "07:30", 
+    "meeting": "Železničná stanica Partizánske", 
+    "entry": "Členská akcia", 
+    "route": "12,4 km · stredná", 
+    "image": "/IMG/Strazovsky_vrch_.jpg", 
+    "source": "KST Kostrín", 
+    "sourceUrl": "#"
+  }
+]

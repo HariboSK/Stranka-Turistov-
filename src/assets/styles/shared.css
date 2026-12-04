@@ -1,3 +1,5 @@
+@import './variables.css';
+
 @font-face {
   font-family: 'Playfair Display';
   src: url('/fonts/Playfair_Display,Rubik_Wet_Paint,Space_Grotesk/Playfair_Display/static/PlayfairDisplay-Medium.ttf')
@@ -11,22 +13,6 @@
 }
 
 :root {
-  --ink: #17231d;
-  --forest: #002612;
-  --moss: #536b52;
-  --paper: #f0ede4;
-  --cream: #f8f6f0;
-  --sun: #d9a441;
-  --sun-light: #f4c95d;
-  --olive-light: #a7ad63;
-  --olive-dark: #303b24;
-  --olive-border: #c5c99d;
-  --footer-bg: #0a1207;
-  --footer-text: #f5f4e8;
-  --muted-light: rgba(248, 246, 240, 0.72);
-  --line: rgba(23, 35, 29, 0.18);
-  --content-max-width: 1240px;
-  --section-padding: clamp(72px, 9vw, 144px);
   font-family: 'Space Grotesk', sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -37,6 +23,9 @@
 }
 html {
   scroll-behavior: smooth;
+}
+:target {
+  scroll-margin-top: 90px;
 }
 body {
   margin: 0;

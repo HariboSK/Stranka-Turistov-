@@ -13,11 +13,11 @@ const facebook = 'https://www.facebook.com/KSTKostrin'
 
     <footer class="footer-section">
         <div class="section-content">
-        <div class="footer-logo"><a href="/"><img src="/IMG/navbar/logo2.webp" alt="Erb turistov" class="footer-logo" /></a></div>
+        <div class="footer-logo"><RouterLink to="/"><img src="/IMG/navbar/logo2.webp" alt="Erb turistov" class="footer-logo" /></RouterLink></div>
         <div class="contact-footer"><h4>Kontaktujte nás</h4><a :href="`tel:${telefon.replaceAll(' ', '')}`"><img src="/IMG/telefon_icon.png" alt="" /><i>{{ telefon }}</i></a><a :href="`mailto:${email}`"><img src="/IMG/emai_icon.png" alt="" /><i>{{ email }}</i></a></div>
         <div class="contact-footer"><h4>Sociálne siete</h4><a :href="facebook" target="_blank" rel="noopener noreferrer" class="social-link1F">FACEBOOK</a></div>
-        <div class="fast-a-footer"><h4>Rýchle odkazy</h4><p><a href="/" class="policy-link">Domov</a></p><p><a href="/onas" class="policy-link">O nás</a></p><p><a href="/#akcie" class="policy-link">Akcie</a></p><p><a href="/galeria" class="policy-link">Galéria</a></p></div>
-        <div class="footer-info"><p class="policy-text">© 2026 Klub slovenských turistov Kostrín</p><p class="policy-text"><span class="separator">•</span> Všetky práva vyhradené</p><p class="policy-text"><span class="separator">•</span> Vytvorené s láskou k prírode</p><div class="policy-links"><a href="#" class="policy-link">GDPR</a><span class="separator">|</span><a href="/kontakt" class="policy-link">Kontakt</a></div></div>
+        <div class="fast-a-footer"><h4>Rýchle odkazy</h4><p><RouterLink to="/" class="policy-link">Domov</RouterLink></p><p><RouterLink to="/onas" class="policy-link">O nás</RouterLink></p><p><RouterLink to="/akcie" class="policy-link">Akcie</RouterLink></p><p><RouterLink to="/galeria" class="policy-link">Galéria</RouterLink></p></div>
+        <div class="footer-info"><p class="policy-text">© 2026 Klub slovenských turistov Kostrín</p><p class="policy-text"><span class="separator">•</span> Všetky práva vyhradené</p><p class="policy-text"><span class="separator">•</span> Vytvorené s láskou k prírode</p><div class="policy-links"><a href="#" class="policy-link">GDPR</a><span class="separator">|</span><RouterLink to="/kontakt" class="policy-link">Kontakt</RouterLink></div></div>
         </div>
         <div class="created-footer"><h5>Created and designed by JAKUB CHRKAVÝ</h5></div>
     </footer>

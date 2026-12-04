@@ -1,12 +1,12 @@
 <script setup>
 import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
-import Navbar from '../components/Navbar.vue'
-import ObsahSection from '../components/ObsahSection.vue'
-import AkcieSection from '../components/AkcieSection.vue'
-import GallerySection from '../components/GallerySection.vue'
-import TrasaSection from '../components/TrasaSection.vue'
+import Navbar from '../components/layout/Navbar.vue'
+import ObsahSection from '../components/sections/ObsahSection.vue'
+import EventList from '../components/events/EventList.vue'
+import GallerySection from '../components/sections/GallerySection.vue'
+import TrasaSection from '../components/sections/TrasaSection.vue'
 
-const FooterSection = defineAsyncComponent(() => import('../components/FooterSection.vue'))
+const FooterSection = defineAsyncComponent(() => import('../components/layout/FooterSection.vue'))
 
 const waveVisible = ref(false)
 const footerVisible = ref(false)
@@ -69,7 +69,7 @@ function showDeferredContent(content) {
 
     <ObsahSection />
 
-        <AkcieSection />
+        <EventList />
 
         <GallerySection />
 

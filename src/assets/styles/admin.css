@@ -1,0 +1,327 @@
+.admin-panel {
+  --ink: #080808;
+  --sun: #d9a441;
+  background: #fff;
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+.admin-panel button {
+  --button-background: var(--ink);
+  --button-color: var(--sun);
+  --button-hover-background: var(--sun);
+  --button-hover-color: var(--ink);
+  background:
+    linear-gradient(
+        var(--button-hover-background),
+        var(--button-hover-background)
+      )
+      left center / 0 100% no-repeat,
+    var(--button-background);
+  border: 1px solid var(--sun);
+  color: var(--button-color);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 12px 18px;
+  transition:
+    background-size 0.35s ease,
+    color 0.35s ease;
+}
+
+.admin-panel button:hover:not(:disabled) {
+  background-size:
+    100% 100%,
+    auto;
+  color: var(--button-hover-color);
+}
+
+.admin-panel button:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 3px;
+}
+
+.admin-panel button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.admin-header {
+  background: var(--ink);
+  border-bottom: 4px solid var(--sun);
+  color: var(--sun);
+  padding: 20px clamp(20px, 5vw, 64px);
+}
+
+.admin-header-content {
+  align-items: center;
+  display: flex;
+  gap: 18px;
+  margin: 0 auto;
+  max-width: var(--content-max-width);
+}
+
+.admin-logo {
+  height: 54px;
+  object-fit: contain;
+  width: 54px;
+}
+
+.admin-header h1 {
+  color: var(--sun);
+  font-size: clamp(18px, 2.5vw, 25px);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.btn-logout {
+  --button-background: var(--sun);
+  --button-color: var(--ink);
+  --button-hover-background: var(--ink);
+  --button-hover-color: var(--sun);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.admin-nav {
+  background: var(--ink);
+  border-bottom: 1px solid rgba(217, 164, 65, 0.4);
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 0 clamp(15px, 15vw, 240px);
+}
+
+.admin-nav .tab-btn {
+  --button-background: transparent;
+  --button-color: var(--sun);
+  --button-hover-background: var(--sun);
+  --button-hover-color: var(--ink);
+  border: 1px solid transparent;
+  border-bottom-width: 3px;
+  flex: 0 0 auto;
+  padding: 16px 18px;
+  white-space: nowrap;
+}
+
+.admin-nav .tab-btn.active {
+  border-bottom-color: var(--sun);
+}
+
+.admin-content {
+  margin: 0 auto;
+  max-width: calc(var(--content-max-width) + 128px);
+  padding: 48px clamp(20px, 5vw, 64px) 80px;
+}
+
+.content-header {
+  align-items: center;
+  border-bottom: 1px solid rgba(217, 164, 65, 0.4);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+}
+
+.content-header h2,
+.akcie-list h3,
+.fotky-gallery h3 {
+  color: var(--ink);
+  font-size: clamp(24px, 4vw, 34px);
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+
+.btn-add {
+  --button-background: var(--sun);
+  --button-color: var(--ink);
+  --button-hover-background: var(--ink);
+  --button-hover-color: var(--sun);
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.form-container,
+.setting-group {
+  background: #fff;
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  border-top: 4px solid var(--sun);
+  margin-bottom: 28px;
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.form-container h3,
+.setting-group h3 {
+  color: var(--ink);
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  margin: 0 0 22px;
+}
+
+.form-container form {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.form-group {
+  margin: 0;
+  min-width: 0;
+}
+
+.form-group label {
+  color: var(--ink);
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select,
+.setting-group input {
+  background: var(--ink);
+  border: 1px solid rgba(217, 164, 65, 0.6);
+  border-radius: 0;
+  color: var(--sun);
+  font: inherit;
+  padding: 12px 14px;
+  width: 100%;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: var(--sun);
+  opacity: 0.65;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus,
+.setting-group input:focus {
+  border-color: var(--sun);
+  outline: 2px solid rgba(217, 164, 65, 0.25);
+  outline-offset: 1px;
+}
+
+.form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.form-group:has(textarea),
+.form-group:has(input[type='file']),
+.form-actions {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-primary,
+.btn-export,
+.btn-import {
+  --button-background: var(--ink);
+  --button-color: var(--sun);
+  --button-hover-background: var(--sun);
+  --button-hover-color: var(--ink);
+}
+
+.btn-secondary {
+  --button-background: var(--ink);
+  --button-color: var(--sun);
+  --button-hover-background: var(--sun);
+  --button-hover-color: var(--ink);
+}
+
+.btn-danger {
+  --button-background: var(--ink);
+  --button-color: var(--sun);
+  --button-hover-background: var(--sun);
+  --button-hover-color: var(--ink);
+}
+
+.akcie-list,
+.fotky-gallery {
+  margin-top: 38px;
+}
+
+.akcie-list h3,
+.fotky-gallery h3 {
+  margin-bottom: 18px;
+}
+
+.items-grid,
+.gallery-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.settings-container {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.setting-group {
+  margin: 0;
+}
+
+.setting-group .btn-primary,
+.setting-group .btn-export,
+.setting-group .btn-import,
+.setting-group .btn-danger {
+  margin: 6px 8px 0 0;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .admin-header-content {
+    flex-wrap: wrap;
+  }
+
+  .admin-header h1 {
+    flex: 1 1 calc(100% - 80px);
+  }
+
+  .btn-logout {
+    margin-left: 72px;
+  }
+
+  .content-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .form-container form {
+    grid-template-columns: 1fr;
+  }
+
+  .form-group:has(textarea),
+  .form-group:has(input[type='file']),
+  .form-actions {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-panel button {
+    transition: none;
+  }
+}

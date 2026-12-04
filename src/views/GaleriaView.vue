@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
-import Navbar from '../components/Navbar.vue'
-import FooterSection from '../components/FooterSection.vue'
+import Navbar from '../components/layout/Navbar.vue'
+import FooterSection from '../components/layout/FooterSection.vue'
 
 const photos = [
   ['/IMG/kackar-mountains-9655200.jpg', 'Vysoké Tatry'],
@@ -184,5 +184,5 @@ function changeSet(step) {
   <FooterSection />
 </template>
 
-<style src="../styles/shared.css"></style>
-<style scoped src="../styles/galeria.css"></style>
+<style src="../assets/styles/shared.css"></style>
+<style scoped src="../assets/styles/galeria.css"></style>
