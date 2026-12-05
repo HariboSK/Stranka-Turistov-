@@ -1,8 +1,22 @@
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
 const authStore = useAuthStore()
+const router = useRouter()
+const logoutError = ref('')
+
+async function logout() {
+  logoutError.value = ''
+
+  try {
+    await authStore.logout()
+    await router.push('/login')
+  } catch (error) {
+    logoutError.value = error instanceof Error ? error.message : 'Odhlásenie sa nepodarilo.'
+  }
+}
 </script>
 
 <template>
@@ -12,8 +26,12 @@ const authStore = useAuthStore()
       <div class="admin-header-content">
         <img src="/IMG/navbar/logo.webp" alt="Logo" class="admin-logo" />
         <h1>Admin Panel - Klátovskí turisti</h1>
-        <button id="logout-btn" class="btn-logout" @click="authStore.logout">Odhlásiť sa</button>
+        <div class="admin-header-actions">
+          <RouterLink to="/" class="btn-home">Domov</RouterLink>
+          <button id="logout-btn" class="btn-logout" @click="logout">Odhlásiť sa</button>
+        </div>
       </div>
+      <p v-if="logoutError" class="admin-logout-error" role="alert">{{ logoutError }}</p>
     </header>
 
     <!-- Navigation Tabs -->

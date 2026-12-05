@@ -56,6 +56,7 @@ function showDeferredContent(content) {
   <main>
     <section id="domov" class="hero">
       <Navbar />
+      
       <div class="hero-overlay"></div>
       <div class="hero-content">
         <p class="eyebrow">KLUB SLOVENSKÝCH TURISTOV</p>

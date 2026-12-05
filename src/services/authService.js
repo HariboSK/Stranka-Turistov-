@@ -34,3 +34,65 @@ export function registerUser(credentials) {
     'Registrácia sa nepodarila.'
   )
 }
+
+export async function getCurrentUser() {
+  const response = await fetch('/api/auth/me', {
+    credentials: 'include'
+  })
+
+  if (response.status === 401) {
+    return null
+  }
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error(`Server vrátil neplatnú odpoveď (HTTP ${response.status}).`)
+  }
+
+  const result = await response.json()
+  if (!response.ok) {
+    throw new Error(result.message || 'Prihlásenie sa nepodarilo overiť.')
+  }
+
+  return result
+}
+
+export async function logoutUser() {
+  const response = await fetch('/api/auth/logout', {
+    credentials: 'include',
+    method: 'POST'
+  })
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error(`Server vrátil neplatnú odpoveď (HTTP ${response.status}).`)
+  }
+
+  const result = await response.json()
+  if (!response.ok) {
+    throw new Error(result.message || 'Odhlásenie sa nepodarilo.')
+  }
+
+  return result
+}
+
+export async function setSessionOnly() {
+  const response = await fetch('/api/auth/session-only', {
+    credentials: 'include',
+    method: 'POST'
+  })
+
+  if (response.status === 204) {
+    return
+  }
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error(`Server vrátil neplatnú odpoveď (HTTP ${response.status}).`)
+  }
+
+  const result = await response.json()
+  if (!response.ok) {
+    throw new Error(result.message || 'Prihlásenie sa nepodarilo nastaviť len na reláciu.')
+  }
+}

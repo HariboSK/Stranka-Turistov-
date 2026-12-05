@@ -39,6 +39,7 @@ function removeFavorite(event) {
   }
 }
 
+const zobrazitHeslo = ref(false)
 onMounted(loadEvents)
 </script>
 
@@ -88,8 +89,39 @@ onMounted(loadEvents)
             <div class="account-detail">
               <dt>Heslo</dt>
               <dd>
-                <span aria-label="Heslo je skryté">••••••••••</span>
-                <small>Heslo sa z bezpečnostných dôvodov nezobrazuje.</small>
+                <div class="password-control">
+                  <input
+                    class="password-value"
+                    :type="zobrazitHeslo ? 'text' : 'password'"
+                  />adasdasd
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    :aria-label="zobrazitHeslo ? 'Skryť heslo' : 'Zobraziť heslo'"
+                    :aria-pressed="zobrazitHeslo"
+                    @click="zobrazitHeslo = !zobrazitHeslo"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    >
+                      <template v-if="zobrazitHeslo">
+                        <path d="M3 3l18 18" />
+                        <path d="M10.6 10.6a2 2 0 002.8 2.8" />
+                        <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.5 4.5 9.5 7a11.8 11.8 0 01-3 4.2" />
+                        <path d="M6.2 6.2A12.6 12.6 0 002.5 12c1 2.5 4.5 7 9.5 7a10.6 10.6 0 004.1-.8" />
+                      </template>
+                      <template v-else>
+                        <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z" />
+                        <circle cx="12" cy="12" r="2.5" />
+                      </template>
+                    </svg>
+                    <span>{{ zobrazitHeslo ? 'Skryť' : 'Zobraziť' }}</span>
+                  </button>
+                </div>
               </dd>
             </div>
           </dl>

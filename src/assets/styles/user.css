@@ -194,6 +194,59 @@
   overflow-wrap: anywhere;
 }
 
+.password-control {
+  align-items: stretch;
+  border: 1px solid rgba(217, 164, 65, 0.75);
+  display: flex;
+  min-width: 0;
+  transition: border-color 0.2s ease;
+}
+
+.password-control:focus-within {
+  border-color: var(--ink);
+}
+
+.password-value {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  flex: 1;
+  font: inherit;
+  min-width: 0;
+  outline: 0;
+  padding: 11px 12px;
+}
+
+.password-toggle {
+  align-items: center;
+  background: var(--sun);
+  border: 0;
+  border-left: 1px solid rgba(8, 8, 8, 0.16);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex: 0 0 auto;
+  font: 700 10px/1 'Space Grotesk', sans-serif;
+  gap: 7px;
+  justify-content: center;
+  letter-spacing: 0.06em;
+  padding: 0 12px;
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.password-toggle:hover {
+  background: var(--ink);
+  color: var(--sun);
+}
+
+.password-toggle svg {
+  height: 16px;
+  width: 16px;
+}
+
 .account-detail small {
   color: var(--ink);
   display: block;

@@ -1,10 +1,10 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { loginUser } from '../services/authService'
-import { useRouter } from 'vue-router'
+import { getCurrentUser, loginUser, logoutUser } from '../services/authService'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref(null)
+  const authChecked = ref(false)
   const isAuthenticated = computed(() => user.value !== null)
   const isAdmin = computed(() => user.value?.role === 'admin')
 
@@ -14,22 +14,30 @@ export const useAuthStore = defineStore('auth', () => {
       throw new Error('Server nevrátil platnú používateľskú rolu.')
     }
 
-    user.value = { role: result.role }
+    user.value = { id: result.id, role: result.role }
+    authChecked.value = true
   }
 
-  const router = useRouter()
+  async function checkAuth(force = false) {
+    if (authChecked.value && !force) return
 
-  // Odhlásenie
-  function logout() {
+    user.value = await getCurrentUser()
+    authChecked.value = true
+  }
+
+  async function logout() {
+    await logoutUser()
     user.value = null
-    router.push('/login')
+    authChecked.value = true
   }
 
   return {
     user,
+    authChecked,
     isAuthenticated,
     isAdmin,
     login,
+    checkAuth,
     logout
   }
 })

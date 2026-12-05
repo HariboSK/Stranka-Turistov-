@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { registerUser } from '../services/authService'
@@ -7,8 +7,30 @@ import { registerUser } from '../services/authService'
 const activeForm = ref('login')
 const errorMessage = ref('')
 const isSubmitting = ref(false)
+const rememberMeAllowed = ref(readRememberMeConsent())
 const router = useRouter()
 const authStore = useAuthStore()
+
+function readRememberMeConsent() {
+  try {
+    const consent = JSON.parse(localStorage.getItem('cookie-consent') || 'null')
+    return consent?.rememberMe === true
+  } catch {
+    return false
+  }
+}
+
+function updateRememberMeConsent(event) {
+  rememberMeAllowed.value = event.detail?.rememberMe === true
+}
+
+onMounted(() => {
+  window.addEventListener('cookie-consent-updated', updateRememberMeConsent)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('cookie-consent-updated', updateRememberMeConsent)
+})
 
 async function submitAuth(event) {
   errorMessage.value = ''
@@ -19,6 +41,8 @@ async function submitAuth(event) {
 
   try {
     if (activeForm.value === 'login') {
+      credentials.rememberMe =
+        credentials.rememberMe === 'true' && rememberMeAllowed.value ? 'true' : 'false'
       await authStore.login(credentials)
       await router.push(authStore.isAdmin ? '/admin/panel' : '/user')
       return
@@ -65,6 +89,13 @@ async function submitAuth(event) {
           <label for="login-password">Heslo</label>
           <input id="login-password" name="password" type="password" autocomplete="current-password" required />
         </div>
+        <label class="auth-remember-me">
+          <input name="rememberMe" type="checkbox" value="true" :disabled="!rememberMeAllowed" />
+          Zapamätať si ma
+        </label>
+        <small v-if="!rememberMeAllowed" class="auth-remember-note">
+          Dlhodobé prihlásenie povoľ v nastaveniach cookies.
+        </small>
         <button type="submit" class="auth-submit" :disabled="isSubmitting">
           {{ isSubmitting ? 'Prihlasujem...' : 'Prihlásiť sa' }}
         </button>

@@ -124,6 +124,26 @@
   border-color: var(--sun);
   outline: 0;
 }
+.auth-remember-me {
+  align-items: center;
+  color: var(--ink);
+  display: flex;
+  font-size: 12px;
+  gap: 9px;
+  margin: 0 0 8px;
+}
+.auth-remember-me input {
+  accent-color: var(--olive-dark);
+  height: 15px;
+  margin: 0;
+  width: 15px;
+}
+.auth-remember-note {
+  color: var(--moss);
+  display: block;
+  font-size: 11px;
+  margin: -2px 0 8px 24px;
+}
 .auth-submit {
   background: var(--ink);
   border: 0;

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
 import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
@@ -109,6 +110,34 @@ const router = createRouter({
       component: () => import('../views/404View.vue'),
     },
   ],
+})
+
+router.beforeEach(async (to) => {
+  const authStore = useAuthStore()
+
+  if (!authStore.authChecked) {
+    try {
+      await authStore.checkAuth()
+    } catch (error) {
+      console.error('Nepodarilo sa overiť prihlásenie.', error)
+
+      if (to.meta.requiresAuth) {
+        return { name: 'Prihlasenie' }
+      }
+    }
+  }
+
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    return { name: 'Prihlasenie' }
+  }
+
+  if (to.meta.requiresAdmin && !authStore.isAdmin) {
+    return authStore.isAuthenticated ? { name: 'user' } : { name: 'Prihlasenie' }
+  }
+
+  if (to.name === 'Prihlasenie' && authStore.isAuthenticated) {
+    return authStore.isAdmin ? { name: 'admin-panel' } : { name: 'user' }
+  }
 })
 
 export default router
