@@ -40,10 +40,6 @@ export async function getCurrentUser() {
     credentials: 'include'
   })
 
-  if (response.status === 401) {
-    return null
-  }
-
   const contentType = response.headers.get('content-type') || ''
   if (!contentType.includes('application/json')) {
     throw new Error(`Server vrátil neplatnú odpoveď (HTTP ${response.status}).`)
@@ -54,7 +50,20 @@ export async function getCurrentUser() {
     throw new Error(result.message || 'Prihlásenie sa nepodarilo overiť.')
   }
 
-  return result
+  if (!result || typeof result !== 'object') {
+    throw new Error('Server vrátil neplatnú odpoveď pri overovaní prihlásenia.')
+  }
+
+  if (result.authenticated === false) {
+    console.info('Používateľ nie je prihlásený; údaje profilu sa nenačítali.')
+    return null
+  }
+
+  if (result.authenticated !== true || !result.user) {
+    throw new Error('Server vrátil neplatné údaje prihláseného používateľa.')
+  }
+
+  return result.user
 }
 
 export async function logoutUser() {

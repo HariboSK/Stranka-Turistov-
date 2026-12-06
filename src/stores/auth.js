@@ -7,22 +7,53 @@ export const useAuthStore = defineStore('auth', () => {
   const authChecked = ref(false)
   const isAuthenticated = computed(() => user.value !== null)
   const isAdmin = computed(() => user.value?.role === 'admin')
+  let authCheckPromise
 
-  async function login(credentials) {
-    const result = await loginUser(credentials)
-    if (result.role !== 'admin' && result.role !== 'user') {
-      throw new Error('Server nevrátil platnú používateľskú rolu.')
+  function setUser(userData) {
+    if (!Number.isInteger(userData?.id)) {
+      throw new Error('Server nevrátil platné ID používateľa.')
+    }
+    if (userData.role !== 'admin' && userData.role !== 'user') {
+      throw new Error('Server nevrátil platnú rolu používateľa.')
+    }
+    if (typeof userData.email !== 'string') {
+      throw new Error('Server nevrátil email používateľa. Reštartuj backend.')
     }
 
-    user.value = { id: result.id, role: result.role }
+    user.value = {
+      id: userData.id,
+      role: userData.role,
+      email: userData.email,
+    }
     authChecked.value = true
+  }
+
+  async function login(credentials) {
+    setUser(await loginUser(credentials))
   }
 
   async function checkAuth(force = false) {
     if (authChecked.value && !force) return
+    if (authCheckPromise && !force) return authCheckPromise
 
-    user.value = await getCurrentUser()
-    authChecked.value = true
+    const checkPromise = (async () => {
+      const currentUser = await getCurrentUser()
+      if (currentUser) {
+        setUser(currentUser)
+      } else {
+        user.value = null
+        authChecked.value = true
+      }
+    })()
+
+    authCheckPromise = checkPromise
+    try {
+      await checkPromise
+    } finally {
+      if (authCheckPromise === checkPromise) {
+        authCheckPromise = undefined
+      }
+    }
   }
 
   async function logout() {
@@ -36,8 +67,9 @@ export const useAuthStore = defineStore('auth', () => {
     authChecked,
     isAuthenticated,
     isAdmin,
+    setUser,
     login,
     checkAuth,
-    logout
+    logout,
   }
 })

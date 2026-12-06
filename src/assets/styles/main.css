@@ -2,12 +2,14 @@
   font-family: 'Playfair Display';
   src: url('/fonts/Playfair_Display,Rubik_Wet_Paint,Space_Grotesk/Playfair_Display/static/PlayfairDisplay-Medium.ttf')
     format('truetype');
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Space Grotesk';
   src: url('/fonts/Playfair_Display,Rubik_Wet_Paint,Space_Grotesk/Space_Grotesk/static/SpaceGrotesk-Regular.ttf')
     format('truetype');
+  font-display: swap;
 }
 
 /* GLOBALNE NASTAVENIA */
@@ -93,6 +95,51 @@ button {
   background: linear-gradient(90deg, rgba(2, 2, 2, 0.84), rgba(13, 28, 20, 0.12));
   inset: 0;
   position: absolute;
+}
+.hero-news {
+  align-items: center;
+  background: rgba(8, 8, 8, 0.72);
+  border-bottom: 1px solid rgba(217, 164, 65, 0.65);
+  border-top: 1px solid rgba(217, 164, 65, 0.65);
+  color: var(--cream);
+  display: flex;
+  gap: 20px;
+  left: 0;
+  padding: 20px clamp(100px, 10vw, 150px);
+  position: absolute;
+  right: 0;
+  text-decoration: none;
+  top: clamp(140px, 13vh, 160px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+  z-index: 2;
+}
+.hero-news:hover {
+  background: rgba(8, 8, 8, 0.92);
+  border-color: var(--sun);
+}
+.hero-news-label {
+  background: var(--sun);
+  color: var(--ink);
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 7px 9px;
+  text-transform: uppercase;
+}
+.hero-news-text {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.hero-news-arrow {
+  color: var(--sun);
+  font-size: 20px;
+  margin-left: auto;
 }
 .hero-content {
   max-width: 650px;
@@ -186,18 +233,6 @@ button {
   color: var(--sun);
   font-size: 15px;
 }
-.hero-scroll {
-  bottom: 40px;
-  font: 10px monospace;
-  left: clamp(22px, 10vw, 150px);
-  letter-spacing: 0.15em;
-  position: absolute;
-}
-.hero-scroll span {
-  color: var(--sun);
-  font-size: 18px;
-  margin-left: 12px;
-}
 
 /* UVODNA SEKCIA */
 .section-pad {
@@ -218,10 +253,6 @@ button {
 .deferred-placeholder {
   content-visibility: auto;
   width: 100%;
-}
-
-.wave-placeholder {
-  height: 100px;
 }
 
 .footer-placeholder {
@@ -605,13 +636,29 @@ button {
     padding: 80px 22px;
   }
 
+  .hero-news {
+    gap: 8px;
+    padding: 8px 22px;
+    top: 92px;
+  }
+
+  .hero-news-label {
+    font-size: 9px;
+    padding: 6px;
+  }
+
+  .hero-news-text {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
   .hero h1 {
     font-size: 67px;
   }
 
   .hero-stamp {
     right: 10%;
-    top: 15%;
+    top: 22%;
   }
 
   /* Interné stránky používajú svetlý papier, preto musia mať tmavú navigáciu. */
@@ -1454,6 +1501,50 @@ body:has(.section-pad) .wave-top {
   z-index: 20;
 }
 
+.cookie-reopen {
+  align-items: center;
+  background: var(--moss);
+  border: 1px solid var(--cream);
+  border-radius: 50%;
+  bottom: 20px;
+  box-shadow: 0 8px 24px rgba(11, 40, 24, 0.25);
+  color: var(--cream);
+  cursor: pointer;
+  display: flex;
+  height: 46px;
+  justify-content: center;
+  padding: 0;
+  position: fixed;
+  right: 20px;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+  width: 46px;
+  z-index: 20;
+}
+
+.cookie-reopen:hover {
+  background: var(--sun);
+  color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.cookie-reopen:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.cookie-reopen svg {
+  fill: none;
+  height: 22px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  width: 22px;
+}
+
 .cookies-bar strong {
   font:
     700 20px 'Playfair Display',
@@ -1597,6 +1688,11 @@ body:has(.section-pad) .wave-top {
     left: 10px;
     padding: 18px;
     right: 10px;
+  }
+
+  .cookie-reopen {
+    bottom: 12px;
+    right: 12px;
   }
 
   .cookies-actions {

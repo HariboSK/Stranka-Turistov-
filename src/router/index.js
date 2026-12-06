@@ -98,11 +98,21 @@ const router = createRouter({
     },
     {
       path: '/user',
-      name: 'user',
       component: () => import('../views/UserView.vue'),
-      meta: {
-        requiresAuth: true,
-      },
+      meta: { requiresAuth: true },
+      children: [
+        {
+          path: 'udaje',
+          name: 'user-details',
+          component: () => import('../views/UserDetailsView.vue'),
+        },
+        {
+          path: 'oblubene',
+          name: 'user-favorites',
+          component: () => import('../views/UserFavoritesView.vue'),
+        },
+        { path: '', redirect: { name: 'user-details' } },
+      ],
     },
     {
       path: '/:pathMatch(.*)*',
@@ -114,8 +124,9 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const authStore = useAuthStore()
+  const needsAuthCheck = to.meta.requiresAuth || to.meta.requiresAdmin || to.name === 'Prihlasenie'
 
-  if (!authStore.authChecked) {
+  if (needsAuthCheck && !authStore.authChecked) {
     try {
       await authStore.checkAuth()
     } catch (error) {

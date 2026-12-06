@@ -1,20 +1,28 @@
-
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import EventCard from './EventCard.vue'
 import { fetchEvents } from '../../services/eventService'
+import { useIntersectionObserver } from '../../composables/useIntersectionObserver'
 
 const currentTime = ref(new Date())
 const events = ref([])
 const loading = ref(true)
 const errorMessage = ref('')
+const sectionElement = ref(null)
+const isVisible = ref(false)
+
+useIntersectionObserver(
+  sectionElement,
+  () => {
+    isVisible.value = true
+  },
+  { rootMargin: '0px 0px 180px' },
+)
 
 // Prevedie dátum a čas akcie z API na JavaScriptový dátum.
 function getEventDate(event) {
   const [day, month, year] = event.date.split('.').map(Number)
-  const [hours = 0, minutes = 0] = (event.time || '00:00')
-    .split(':')
-    .map(Number)
+  const [hours = 0, minutes = 0] = (event.time || '00:00').split(':').map(Number)
 
   return new Date(year, month - 1, day, hours, minutes)
 }
@@ -35,15 +43,14 @@ const countdown = computed(() => {
     return null
   }
 
-  const millisecondsLeft =
-    getEventDate(upcomingEvent.value).getTime() - currentTime.value.getTime()
+  const millisecondsLeft = getEventDate(upcomingEvent.value).getTime() - currentTime.value.getTime()
   const totalSeconds = Math.max(0, Math.floor(millisecondsLeft / 1000))
 
   return {
     days: Math.floor(totalSeconds / 86400),
     hours: Math.floor((totalSeconds % 86400) / 3600),
     minutes: Math.floor((totalSeconds % 3600) / 60),
-    seconds: totalSeconds % 60
+    seconds: totalSeconds % 60,
   }
 })
 
@@ -64,9 +71,7 @@ async function loadEvents() {
   try {
     events.value = await fetchEvents()
   } catch (error) {
-    errorMessage.value = error instanceof Error
-      ? error.message
-      : 'Akcie sa nepodarilo načítať.'
+    errorMessage.value = error instanceof Error ? error.message : 'Akcie sa nepodarilo načítať.'
   } finally {
     loading.value = false
   }
@@ -92,30 +97,26 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section id="akcie" class="events section-pad deferred-section">
-
+  <section
+    id="akcie"
+    ref="sectionElement"
+    class="events section-pad deferred-section"
+    :class="{ 'is-visible': isVisible }"
+  >
     <div class="section-heading">
       <div class="section-label">02 / V KALENDÁRI</div>
       <h2>Čo nás čaká</h2>
     </div>
 
-    <p v-if="loading" role="status">
-      Načítavam akcie…
-    </p>
+    <p v-if="loading" role="status">Načítavam akcie…</p>
 
     <p v-else-if="errorMessage" role="alert">
       {{ errorMessage }}
     </p>
 
-    <p v-else-if="!upcomingEvent">
-      Momentálne nie sú naplánované žiadne ďalšie akcie.
-    </p>
+    <p v-else-if="!upcomingEvent">Momentálne nie sú naplánované žiadne ďalšie akcie.</p>
 
-    <article
-      v-if="upcomingEvent && countdown"
-      class="featured-event"
-    >
-
+    <article v-if="upcomingEvent && countdown" class="featured-event">
       <div class="featured-date">
         <strong>{{ upcomingEvent.date.split('.')[0] }}</strong>
 
@@ -138,10 +139,7 @@ onUnmounted(() => {
           <span>{{ upcomingEvent.entry }}</span>
         </div>
 
-        <div
-          v-if="upcomingEvent.bring"
-          class="event-bring"
-        >
+        <div v-if="upcomingEvent.bring" class="event-bring">
           <strong>ČO SI DONIESŤ</strong>
           <span>{{ upcomingEvent.bring }}</span>
         </div>
@@ -164,7 +162,6 @@ onUnmounted(() => {
           {{ formattedCountdownTime }}
         </b>
       </div>
-
     </article>
 
     <div class="event-list">
@@ -174,6 +171,5 @@ onUnmounted(() => {
         :event="event"
       />
     </div>
-
   </section>
 </template>

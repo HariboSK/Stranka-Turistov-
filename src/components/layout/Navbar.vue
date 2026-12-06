@@ -9,6 +9,15 @@ const menuOpen = ref(false)
 const showHiddenNav = ref(false)
 const route = useRoute()
 const isHome = computed(() => ['/', '/domov', '/akcie', '/trasy'].includes(route.path))
+const accountLink = computed(() => {
+  if (!authStore.isAuthenticated) {
+    return { name: 'Prihlasenie' }
+  }
+
+  return authStore.isAdmin
+    ? { name: 'admin-panel' }
+    : { name: 'user-details' }
+})
 
 onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
@@ -49,7 +58,7 @@ function closeMenu() {
           <li class="hideOnMobile"><RouterLink to="/galeria" class="nav-link">Galéria</RouterLink></li>
           <li class="hideOnMobile"><RouterLink to="/trasy" class="nav-link">Trasy & Mapy</RouterLink></li>
           <li class="hideOnMobile"><RouterLink to="/kontakt" class="nav-link">Kontakt</RouterLink></li>
-          <li class="hideOnMobile"><RouterLink to="/ucet" class="nav-link">{{ authStore.isAuthenticated ? 'Môj účet' : 'Pridaj sa' }}</RouterLink></li>
+          <li class="hideOnMobile"><RouterLink :to="accountLink" class="nav-link">{{ authStore.isAuthenticated ? 'Môj účet' : 'Pridaj sa' }}</RouterLink></li>
           <li class="menu-button">
             <button type="button" class="hamburger" :class="{ 'is-open': menuOpen }" :aria-expanded="menuOpen" aria-label="Otvoriť menu" @click="menuOpen = !menuOpen">
               <span></span><span></span><span></span>
@@ -70,7 +79,7 @@ function closeMenu() {
         <li class="hideOnMobile"><RouterLink to="/galeria" class="nav-link">Galéria</RouterLink></li>
         <li class="hideOnMobile"><RouterLink to="/trasy" class="nav-link">Trasy & Mapy</RouterLink></li>
         <li class="hideOnMobile"><RouterLink to="/kontakt" class="nav-link">Kontakt</RouterLink></li>
-        <li class="hideOnMobile"><RouterLink to="/ucet" class="nav-link">Pridaj sa tu</RouterLink></li>
+        <li class="hideOnMobile"><RouterLink :to="accountLink" class="nav-link">{{ authStore.isAuthenticated ? 'Môj účet' : 'Pridaj sa' }}</RouterLink></li>
         <li class="menu-button">
           <button type="button" class="hamburger" :class="{ 'is-open': menuOpen }" :aria-expanded="menuOpen" aria-label="Otvoriť menu" @click="menuOpen = !menuOpen">
             <span></span><span></span><span></span>
@@ -88,7 +97,7 @@ function closeMenu() {
           <li><RouterLink to="/galeria" class="nav-side-link" @click="closeMenu">Galéria</RouterLink></li>
           <li><RouterLink to="/trasy" class="nav-side-link" @click="closeMenu">Trasy & Mapy</RouterLink></li>
           <li><RouterLink to="/kontakt" class="nav-side-link" @click="closeMenu">Kontakt</RouterLink></li>
-          <li><RouterLink to="/ucet" class="nav-side-link" @click="closeMenu">Pridaj sa tu</RouterLink></li>
+          <li><RouterLink :to="accountLink" class="nav-side-link" @click="closeMenu">{{ authStore.isAuthenticated ? 'Môj účet' : 'Pridaj sa' }}</RouterLink></li>
         </ul>
       </nav>
     </Transition>

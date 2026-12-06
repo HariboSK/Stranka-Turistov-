@@ -4,12 +4,14 @@
   font-family: 'Playfair Display';
   src: url('/fonts/Playfair_Display,Rubik_Wet_Paint,Space_Grotesk/Playfair_Display/static/PlayfairDisplay-Medium.ttf')
     format('truetype');
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'Space Grotesk';
   src: url('/fonts/Playfair_Display,Rubik_Wet_Paint,Space_Grotesk/Space_Grotesk/static/SpaceGrotesk-Regular.ttf')
     format('truetype');
+  font-display: swap;
 }
 
 :root {

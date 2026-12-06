@@ -1,8 +1,8 @@
 <script setup>
-import { computed, ref } from 'vue'
-import EventDetails from './EventDetails.vue'
+import { onMounted,computed, ref } from 'vue'
 import { useAuthStore } from '../../stores/auth'
-import { useFavoritesStore } from '../../stores/favorites'
+import { fetchFavorites,addFavorite, removeFavorite } from '../../services/favoritesService'
+import EventDetails from './EventDetails.vue'
 
 const props = defineProps({
   event: {
@@ -11,22 +11,40 @@ const props = defineProps({
   },
 })
 
+const favoriteIds = ref([])
 const authStore = useAuthStore()
-const favoritesStore = useFavoritesStore()
-const isFavorite = computed(() => favoritesStore.isFavorite(props.event))
+const isFavorite = computed(() =>
+  favoriteIds.value.includes(props.event.id)
+)
 const favoriteError = ref('')
+const jePrihlaseny = computed(() => authStore.isAuthenticated)
 
-function toggleFavorite() {
+async function toggleFavorite() {
   favoriteError.value = ''
 
   try {
-    favoritesStore.toggleFavorite(props.event)
+    favoriteIds.value = isFavorite.value
+      ? await removeFavorite(props.event.id)
+      : await addFavorite(props.event.id)
+      
   } catch (error) {
     favoriteError.value = error instanceof Error
       ? error.message
-      : 'Akciu sa nepodarilo uložiť.'
+      : 'Nepodarilo sa uložiť akciu. Skúste to znova.'
   }
 }
+
+onMounted(async () => {
+  if (!authStore.isAuthenticated) return
+
+  try {
+    favoriteIds.value = await fetchFavorites()
+  } catch (error) {
+    favoriteError.value = error instanceof Error
+      ? error.message
+      : 'Obľúbené akcie sa nepodarilo načítať.'
+  }
+})
 </script>
 
 <template>
@@ -34,26 +52,31 @@ function toggleFavorite() {
     <img :src="event.image" :alt="event.title" loading="lazy" />
     <div class="event-row-content">
       <time>{{ event.date }} · {{ event.month }}</time>
-      <button
-        type="button"
-        class="favorite-button"
-        :class="{ 'is-favorite': isFavorite }"
-        :disabled="!authStore.user?.email"
-        :aria-pressed="isFavorite"
-        :aria-label="isFavorite ? `Odobrať ${event.title} z uložených` : `Uložiť ${event.title}`"
-        :title="authStore.user?.email ? '' : 'Prihláste sa, aby ste si mohli uložiť akciu.'"
-        @click.stop="toggleFavorite"
+      <div
+        class="tooltip"
+        :class="{ 'is-disabled': !jePrihlaseny }"
       >
-        <span aria-hidden="true">{{ isFavorite ? '♥' : '♡' }}</span>
-        {{ isFavorite ? 'Uložené' : 'Uložiť akciu' }}
-      </button>
+        <span v-if="!jePrihlaseny" class="tooltiptext">
+          Prihláste sa, aby ste mohli uložiť akciu.
+        </span>
+          <button
+            type="button"
+            class="favorite-button"
+            :disabled="!jePrihlaseny"
+            :aria-pressed="isFavorite"
+            :aria-label="isFavorite
+              ? `Odobrať ${event.title} z obľúbených`
+              : `Pridať ${event.title} do obľúbených`"
+            @click="toggleFavorite"
+          >{{ isFavorite? '★ Uložené' : '☆ Uložiť' }}
+          </button>
+
+        <p v-if="favoriteError" class="favorite-error" role="alert">{{ favoriteError }}</p>
+      </div>
       <span class="event-category">{{ event.category }}</span>
       <h3>{{ event.title }}</h3>
       <p>{{ event.text }}</p>
       <EventDetails :event="event" />
-      <p v-if="favoriteError" class="favorite-error" role="alert">
-        {{ favoriteError }}
-      </p>
     </div>
     <div class="event-row-actions">
       <RouterLink to="/trasy">Pozrieť trasu ↗</RouterLink>
@@ -77,6 +100,17 @@ function toggleFavorite() {
   position: relative;
 }
 
+.tooltip {
+  display: inline-block;
+  position: absolute;
+  right: 24px;
+  top: 18px;
+}
+
+.tooltip.is-disabled {
+  cursor: not-allowed;
+}
+
 .favorite-button {
   align-items: center;
   background:
@@ -87,20 +121,21 @@ function toggleFavorite() {
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 700;
   gap: 7px;
   padding: 8px 11px;
-  position: absolute;
-  right: 24px;
-  top: 18px;
+  position: relative;
   transition:
     background-size 0.3s ease,
     color 0.3s ease;
 }
 
-.favorite-button:hover:not(:disabled),
-.favorite-button.is-favorite {
+.favorite-button span{
+  font-size: 20px;
+}
+
+.favorite-button:hover {
   background-size:
     100% 100%,
     auto;
@@ -113,18 +148,33 @@ function toggleFavorite() {
 }
 
 .favorite-button:disabled {
-  cursor: not-allowed;
+  pointer-events: none;
   opacity: 0.6;
 }
 
-.favorite-error {
-  color: var(--ink) !important;
-  font-size: 12px !important;
-  margin-top: 12px !important;
+.tooltiptext {
+  display: flex;
+  visibility: hidden;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 5px;
+  width: 200px;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: bold;
+  background-color: var(--paper);
+  color: var(--forest);
+}
+
+.tooltip:hover .tooltiptext {
+  visibility: visible;
 }
 
 @media (max-width: 760px) {
-  .favorite-button {
+  .tooltip {
     right: 14px;
     top: 14px;
   }

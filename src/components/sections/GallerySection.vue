@@ -1,12 +1,23 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { fetchGalleryPhotos } from '../../services/galleryService'
+import { useIntersectionObserver } from '../../composables/useIntersectionObserver'
 
 const activePhoto = ref(0)
 const errorMessage = ref('')
 const photos = ref([])
 const loading = ref(true)
-  
+const sectionElement = ref(null)
+const isVisible = ref(false)
+
+useIntersectionObserver(
+  sectionElement,
+  () => {
+    isVisible.value = true
+  },
+  { rootMargin: '0px 0px 180px' },
+)
+
 onMounted(async () => {
   try {
     photos.value = await fetchGalleryPhotos()
@@ -23,10 +34,14 @@ function showPhoto(direction) {
 
   activePhoto.value = (activePhoto.value + direction + count) % count
 }
-
 </script>
 <template>
-  <section id="galeria" class="gallery-section section-pad deferred-section">
+  <section
+    id="galeria"
+    ref="sectionElement"
+    class="gallery-section section-pad deferred-section"
+    :class="{ 'is-visible': isVisible }"
+  >
     <div class="section-label">03 / Z NAŠICH CIEST</div>
 
     <p v-if="loading">Načítavam galériu…</p>
@@ -37,8 +52,13 @@ function showPhoto(direction) {
       <div class="gallery-heading">
         <h2>Miesta,<br /><em>ktoré zostanú.</em></h2>
         <div class="gallery-controls">
-          <button type="button" aria-label="Predchádzajúca fotografia" @click="showPhoto(-1)">←</button>
-          <span>{{ String(activePhoto + 1).padStart(2, '0') }} / {{ String(photos.length).padStart(2, '0') }}</span>
+          <button type="button" aria-label="Predchádzajúca fotografia" @click="showPhoto(-1)">
+            ←
+          </button>
+          <span
+            >{{ String(activePhoto + 1).padStart(2, '0') }} /
+            {{ String(photos.length).padStart(2, '0') }}</span
+          >
           <button type="button" aria-label="Ďalšia fotografia" @click="showPhoto(1)">→</button>
         </div>
       </div>
@@ -52,8 +72,6 @@ function showPhoto(direction) {
       </figure>
     </template>
 
-    <RouterLink class="text-link" to="/galeria">
-      Pozrieť celú galériu<span>↗</span>
-    </RouterLink>
+    <RouterLink class="text-link" to="/galeria"> Pozrieť celú galériu<span>↗</span> </RouterLink>
   </section>
 </template>

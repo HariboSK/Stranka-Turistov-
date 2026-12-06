@@ -10,12 +10,11 @@
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
   margin: 0 auto;
-  max-width: 1500px;
+  max-width: 1600px;
   min-height: 100vh;
 }
 
 .user-sidebar {
-  align-self: start;
   border-right: 1px solid rgba(217, 164, 65, 0.35);
   display: flex;
   flex-direction: column;
@@ -29,7 +28,7 @@
   align-items: center;
   color: var(--sun);
   display: flex;
-  font-size: 24px;
+  font-size: 40px;
   font-weight: 800;
   gap: 10px;
   letter-spacing: -0.06em;
@@ -38,7 +37,7 @@
 
 .user-brand span {
   border-left: 1px solid var(--sun);
-  font: 10px monospace;
+  font: 30px monospace;
   letter-spacing: 0.12em;
   padding-left: 10px;
 }
@@ -89,14 +88,38 @@
 }
 
 .user-nav-link span {
-  font: 10px monospace;
+  font: 20px monospace;
+}
+
+.user-logo-box {
+  display: flex;
+  justify-content: flex-start;
+  margin-left: 0;
+}
+
+.user-logo{
+  width: 80px;
+  height: 80px;
 }
 
 .user-home-link {
   gap: 18px;
   justify-content: space-between;
-  margin-top: auto;
   text-transform: uppercase;
+}
+
+.user-sidebar-actions {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: auto;
+}
+
+.user-sidebar-actions .user-home-link {
+  justify-content: space-between;
+  min-width: 0;
+  padding: 13px 8px;
+  text-align: center;
 }
 
 .user-dashboard :is(a, button):focus-visible {
@@ -168,7 +191,7 @@
 .account-details {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
 }
 
@@ -194,59 +217,6 @@
   overflow-wrap: anywhere;
 }
 
-.password-control {
-  align-items: stretch;
-  border: 1px solid rgba(217, 164, 65, 0.75);
-  display: flex;
-  min-width: 0;
-  transition: border-color 0.2s ease;
-}
-
-.password-control:focus-within {
-  border-color: var(--ink);
-}
-
-.password-value {
-  background: transparent;
-  border: 0;
-  color: var(--ink);
-  flex: 1;
-  font: inherit;
-  min-width: 0;
-  outline: 0;
-  padding: 11px 12px;
-}
-
-.password-toggle {
-  align-items: center;
-  background: var(--sun);
-  border: 0;
-  border-left: 1px solid rgba(8, 8, 8, 0.16);
-  color: var(--ink);
-  cursor: pointer;
-  display: flex;
-  flex: 0 0 auto;
-  font: 700 10px/1 'Space Grotesk', sans-serif;
-  gap: 7px;
-  justify-content: center;
-  letter-spacing: 0.06em;
-  padding: 0 12px;
-  text-transform: uppercase;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
-}
-
-.password-toggle:hover {
-  background: var(--ink);
-  color: var(--sun);
-}
-
-.password-toggle svg {
-  height: 16px;
-  width: 16px;
-}
-
 .account-detail small {
   color: var(--ink);
   display: block;
@@ -263,12 +233,37 @@
 }
 
 .saved-event {
-  align-items: center;
+  align-items: stretch;
+  background: #fff;
   border: 1px solid rgba(217, 164, 65, 0.55);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(23, 35, 29, 0.08);
   display: grid;
-  gap: 20px;
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding: 20px;
+  gap: 0;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) auto;
+  overflow: hidden;
+  transition:
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.saved-event:hover {
+  box-shadow: 0 18px 38px rgba(23, 35, 29, 0.14);
+  transform: translateY(-2px);
+}
+
+.saved-event-image {
+  display: block;
+  height: 100%;
+  min-height: 190px;
+  object-fit: cover;
+  width: 100%;
+}
+
+.saved-event-content {
+  align-self: center;
+  min-width: 0;
+  padding: 22px;
 }
 
 .saved-event-date {
@@ -295,6 +290,7 @@
 }
 
 .saved-event-remove {
+  align-self: center;
   background:
     linear-gradient(var(--ink), var(--ink)) left center / 0 100% no-repeat,
     var(--sun);
@@ -304,6 +300,8 @@
   flex: 0 0 auto;
   font: inherit;
   font-size: 11px;
+  justify-self: end;
+  margin: 18px;
   text-transform: uppercase;
 }
 
@@ -363,6 +361,11 @@
     margin: 0;
   }
 
+  .user-sidebar-actions {
+    flex: 0 0 100%;
+    order: 2;
+  }
+
   .user-dashboard-content {
     padding: 38px 0 60px;
   }
@@ -395,14 +398,25 @@
     grid-template-columns: 1fr;
   }
 
+  .saved-event-image {
+    height: 190px;
+    min-height: 0;
+  }
+
+  .saved-event-content {
+    padding: 18px;
+  }
+
   .saved-event-remove {
     justify-self: start;
+    margin: 0 18px 18px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .user-nav-link,
   .user-home-link,
+  .saved-event,
   .saved-event-remove {
     transition: none;
   }

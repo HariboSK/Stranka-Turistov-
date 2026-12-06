@@ -1,42 +1,34 @@
 <script setup>
 import { ref } from 'vue'
 import { useAuthStore } from '../../stores/auth'
+import { useCookieStore } from '../../stores/cookieStore'
 import { setSessionOnly } from '../../services/authService'
 
-const STORAGE_KEY = 'cookie-consent'
-const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
-
 const authStore = useAuthStore()
-const cookiesVisible = ref(!saved)
+const cookieStore = useCookieStore()
+const cookiesVisible = ref(!cookieStore.hasConsent)
 const cookieSettingsOpen = ref(false)
-const analyticsEnabled = ref(saved?.analytics ?? false)
-const rememberMeEnabled = ref(saved?.rememberMe ?? false)
+const analyticsEnabled = ref(cookieStore.analytics)
+const rememberMeEnabled = ref(cookieStore.rememberMe)
+const mapyCookiesEnabled = ref(cookieStore.mapyCookies)
 const saveError = ref('')
 
-async function saveChoice(analytics, rememberMe = rememberMeEnabled.value) {
+async function saveChoice(analytics, rememberMe = rememberMeEnabled.value, mapyCookies = mapyCookiesEnabled.value) {
   saveError.value = ''
 
-  if (!rememberMe && authStore.isAuthenticated) {
-    try {
+  try {
+    if (!rememberMe && authStore.isAuthenticated) {
       await setSessionOnly()
-    } catch (error) {
-      saveError.value = error instanceof Error
-        ? error.message
-        : 'Nastavenie cookies sa nepodarilo uložiť.'
-      return
     }
+
+    cookieStore.saveConsent({ analytics, rememberMe, mapyCookies })
+  } catch (error) {
+    saveError.value =
+      error instanceof Error ? error.message : 'Nastavenie cookies sa nepodarilo uložiť.'
+    return
   }
 
-  const consent = {
-    necessary: true,
-    analytics,
-    rememberMe,
-    savedAt: new Date().toISOString()
-  }
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(consent))
   rememberMeEnabled.value = rememberMe
-  window.dispatchEvent(new CustomEvent('cookie-consent-updated', { detail: consent }))
   cookiesVisible.value = false
   cookieSettingsOpen.value = false
 }
@@ -44,25 +36,69 @@ async function saveChoice(analytics, rememberMe = rememberMeEnabled.value) {
 function openCookieSettings() {
   cookieSettingsOpen.value = true
 }
+
+function reopenCookieSettings() {
+  cookiesVisible.value = true
+  cookieSettingsOpen.value = true
+}
 </script>
 
-
 <template>
- <div v-if="cookiesVisible" class="cookies-bar" role="dialog" aria-label="Nastavenie cookies">
+  <button
+    v-if="!cookiesVisible"
+    type="button"
+    class="cookie-reopen"
+    aria-label="Otvoriť nastavenia cookies"
+    title="Nastavenia cookies"
+    @click="reopenCookieSettings"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 13a8.5 8.5 0 1 1-9-9 4.5 4.5 0 0 0 9 9Z" />
+      <circle cx="8.5" cy="12.5" r="1" />
+      <circle cx="12" cy="16" r="1" />
+      <circle cx="8" cy="8.5" r="1" />
+    </svg>
+  </button>
+
+  <div v-if="cookiesVisible" class="cookies-bar" role="dialog" aria-label="Nastavenie cookies">
     <div>
       <strong>Používame cookies</strong>
-      <p>Nevyhnutné cookies udržujú prihlásenie. Analytické cookies a dlhodobé prihlásenie sú voliteľné.</p>
+      <p>
+        Nevyhnutné cookies udržujú prihlásenie. Analytické cookies a dlhodobé prihlásenie sú
+        voliteľné.
+      </p>
     </div>
     <div class="cookies-actions">
-        <button type="button" class="cookies-btn cookies-btn-settings" @click="openCookieSettings">Nastaviť</button>
-        <button type="button" class="cookies-btn cookies-btn-reject" @click="saveChoice(false, false)">Odmietnuť</button>
-        <button type="button" class="cookies-btn cookies-btn-accept" @click="saveChoice(true, true)">Prijať cookies</button>
+      <button type="button" class="cookies-btn cookies-btn-settings" @click="openCookieSettings">
+        Nastaviť
+      </button>
+      <button
+        type="button"
+        class="cookies-btn cookies-btn-reject"
+        @click="saveChoice(false, false, false)"
+      >
+        Odmietnuť
+      </button>
+      <button type="button" class="cookies-btn cookies-btn-accept" @click="saveChoice(true, true, true)">
+        Prijať cookies
+      </button>
     </div>
     <div v-if="cookieSettingsOpen" class="cookie-settings">
       <label><input type="checkbox" checked disabled /> Nevyhnutné cookies</label>
       <label><input type="checkbox" v-model="analyticsEnabled" /> Analytické cookies</label>
-      <label><input type="checkbox" v-model="rememberMeEnabled" /> Zapamätať si prihlásenie na 30 dní</label>
-      <button type="button" class="cookies-btn cookies-btn-accept" @click="saveChoice(analyticsEnabled, rememberMeEnabled)">Uložiť nastavenia</button>
+      <label
+        ><input type="checkbox" v-model="rememberMeEnabled" /> Zapamätať si prihlásenie na 30dní</label
+      >
+      <label
+        ><input type="checkbox" v-model="mapyCookiesEnabled" /> Cookies pre mapy</label
+      >
+      <button
+        type="button"
+        class="cookies-btn cookies-btn-accept"
+        @click="saveChoice(analyticsEnabled, rememberMeEnabled, mapyCookiesEnabled)"
+      >
+        Uložiť nastavenia
+      </button>
     </div>
     <p v-if="saveError" role="alert">{{ saveError }}</p>
   </div>

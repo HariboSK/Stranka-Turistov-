@@ -4,15 +4,15 @@ import Navbar from '../components/layout/Navbar.vue'
 import FooterSection from '../components/layout/FooterSection.vue'
 
 const photos = [
-  ['/IMG/kackar-mountains-9655200.jpg', 'Vysoké Tatry'],
+  ['/IMG/kackar-mountains-9655200.webp', 'Vysoké Tatry'],
   ['/IMG/mount-fuji-8010752_1920.jpg', 'Horská krajina'],
-  ['/IMG/mountain-9761503.jpg', 'Prírodné krásy'],
+  ['/IMG/mountain-9761503.webp', 'Prírodné krásy'],
   ['/IMG/hory_zapad_2.webp', 'Západ slnka'],
   ['/IMG/mountains-8379756_1920.jpg', 'Horské slnko'],
   ['/IMG/south-tyrol-8023224_1920.jpg', 'Južný Tirol'],
   ['/IMG/hory_zapad_2.webp', 'Cesta za výhľadom'],
-  ['/IMG/kackar-mountains-9655200.jpg', 'Horský chodník'],
-  ['/IMG/mountain-9761503.jpg', 'Ticho v horách'],
+  ['/IMG/kackar-mountains-9655200.webp', 'Horský chodník'],
+  ['/IMG/mountain-9761503.webp', 'Ticho v horách'],
   ['/IMG/mount-fuji-8010752_1920.jpg', 'Výprava'],
   ['/IMG/mountains-8379756_1920.jpg', 'Ranné hory'],
   ['/IMG/south-tyrol-8023224_1920.jpg', 'Alpská krajina']
@@ -52,7 +52,7 @@ function changeSet(step) {
   <main>
     <section class="banner-section">
       <div class="banner-image">
-        <img src="/IMG/galeria_hero.webp" alt="Horská krajina" class="hero-img" />
+        <img src="/IMG/galeria_hero-optimized.webp" alt="Horská krajina" class="hero-img" />
         <div class="banner-text">
           <h1>GALÉRIA</h1>
         </div>
@@ -75,7 +75,7 @@ function changeSet(step) {
       <div class="collections-grid">
         <details class="collection-card" open>
           <summary>
-            <img src="/IMG/kackar-mountains-9655200.jpg" alt="Vysoké Tatry" />
+            <img src="/IMG/kackar-mountains-9655200.webp" alt="Vysoké Tatry" />
             <span class="collection-card-content">
               <span class="collection-number">01</span>
               <strong>Vysoké Tatry</strong>
@@ -86,7 +86,7 @@ function changeSet(step) {
           <div class="collection-detail">
             <p class="section-label">KOLEKCIA 01 / VYSOKÉ TATRY</p>
             <div class="collection-photos">
-              <img src="/IMG/kackar-mountains-9655200.jpg" alt="Vysoké Tatry" loading="lazy" />
+              <img src="/IMG/kackar-mountains-9655200.webp" alt="Vysoké Tatry" loading="lazy" />
               <img src="/IMG/mountains-8379756_1920.jpg" alt="Ranné hory" loading="lazy" />
               <img src="/IMG/mount-fuji-8010752_1920.jpg" alt="Horská krajina" loading="lazy" />
             </div>
@@ -108,7 +108,7 @@ function changeSet(step) {
             <div class="collection-photos">
               <img src="/IMG/hory_zapad_2.webp" alt="Západ slnka" loading="lazy" />
               <img src="/IMG/south-tyrol-8023224_1920.jpg" alt="Alpská krajina" loading="lazy" />
-              <img src="/IMG/mountain-9761503.jpg" alt="Prírodné krásy" loading="lazy" />
+              <img src="/IMG/mountain-9761503.webp" alt="Prírodné krásy" loading="lazy" />
             </div>
           </div>
         </details>
@@ -128,7 +128,7 @@ function changeSet(step) {
             <div class="collection-photos">
               <img src="/IMG/south-tyrol-8023224_1920.jpg" alt="Južný Tirol" loading="lazy" />
               <img src="/IMG/mount-fuji-8010752_1920.jpg" alt="Výprava" loading="lazy" />
-              <img src="/IMG/kackar-mountains-9655200.jpg" alt="Horský chodník" loading="lazy" />
+              <img src="/IMG/kackar-mountains-9655200.webp" alt="Horský chodník" loading="lazy" />
             </div>
           </div>
         </details>
