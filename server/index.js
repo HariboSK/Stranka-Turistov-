@@ -12,6 +12,7 @@ const reportFile = new URL('./storage/NahlasenieChyby.json', import.meta.url)
 const usersFile = new URL('./storage/uzivatelia.json', import.meta.url)
 const eventsFile = new URL('./storage/akcie.json', import.meta.url)
 const isProduction = process.env.NODE_ENV === 'production'
+const clientErrorsFile = new URL('./storage/ClientError.json', import.meta.url)
 
 if (isProduction && !process.env.SESSION_SECRET) {
   throw new Error('V produkcii musí byť nastavená premenná SESSION_SECRET.')
@@ -360,6 +361,39 @@ app.post('/api/report', async (request, response, next) => {
 
     await writeFile(reportFile, JSON.stringify(reports, null, 2), 'utf8')
     return response.status(201).json({ message: 'Správa bola úspešne uložená.' })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+app.post('/api/client-error', async (request, response, next) => {
+  try {
+    const { message, stack, route, source } = request.body ?? {}
+
+    if (typeof message !== 'string' || !message.trim()) {
+      return response.status(400).json({ message: 'Chýba popis chyby.' })
+    }
+
+    const errors = JSON.parse(await readFile(clientErrorsFile, 'utf8'))
+    if (!Array.isArray(errors)) {
+      throw new Error('ClientErrors.json musí obsahovať JSON pole.')
+    }
+
+    errors.push({
+      timestamp: new Date().toISOString(),
+      message: message.trim().slice(0, 500),
+      stack: typeof stack === 'string' ? stack.slice(0, 3000) : '',
+      route: typeof route === 'string' ? route.slice(0, 250) : '',
+      source: typeof source === 'string' ? source.slice(0, 80) : '',
+    })
+
+    await writeFile(
+      clientErrorsFile,
+      JSON.stringify(errors.slice(-200), null, 2),
+      'utf8',
+    )
+
+    return response.status(202).json({ message: 'Chyba bola zaznamenaná.' })
   } catch (error) {
     return next(error)
   }

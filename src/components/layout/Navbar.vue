@@ -52,7 +52,15 @@ function closeMenu() {
       </div>
       <nav class="navbar" aria-label="Hlavná navigácia">
         <ul>
-          <li class="hideOnMobile"><RouterLink to="/" class="nav-link">Domov</RouterLink></li>
+          <li class="hideOnMobile">
+            <RouterLink
+              to="/"
+              class="nav-link"
+              :class="{ 'is-current-page': route.path === '/domov' }"
+            >
+              Domov
+            </RouterLink>
+          </li>
           <li class="hideOnMobile"><RouterLink to="/onas" class="nav-link">O nás</RouterLink></li>
           <li class="hideOnMobile"><RouterLink to="/akcie" class="nav-link">Akcie</RouterLink></li>
           <li class="hideOnMobile"><RouterLink to="/galeria" class="nav-link">Galéria</RouterLink></li>
@@ -73,7 +81,15 @@ function closeMenu() {
         <img src="/IMG/navbar/logo.webp" alt="Erb turistov" class="logo-skryty" />
       </RouterLink>
       <ul class="menu-skryte">
-        <li class="hideOnMobile"><RouterLink to="/" class="nav-link">Domov</RouterLink></li>
+        <li class="hideOnMobile">
+          <RouterLink
+            to="/"
+            class="nav-link"
+            :class="{ 'is-current-page': route.path === '/domov' }"
+          >
+            Domov
+          </RouterLink>
+        </li>
         <li class="hideOnMobile"><RouterLink to="/onas" class="nav-link">O nás</RouterLink></li>
         <li class="hideOnMobile"><RouterLink to="/akcie" class="nav-link">Akcie</RouterLink></li>
         <li class="hideOnMobile"><RouterLink to="/galeria" class="nav-link">Galéria</RouterLink></li>

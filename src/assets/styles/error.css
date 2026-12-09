@@ -38,34 +38,34 @@
   right: 28px;
   top: 28px;
 }
-.badge {
+.card :deep(.badge) {
   color: var(--moss);
   font: 11px monospace;
   letter-spacing: 0.2em;
   margin-bottom: 25px;
   text-transform: uppercase;
 }
-.card h1 {
+.card :deep(h1) {
   font-size: clamp(48px, 8vw, 104px);
   letter-spacing: -0.08em;
   line-height: 0.86;
   margin: 0 0 22px;
   max-width: 650px;
 }
-.lead {
+.card :deep(.lead) {
   color: var(--moss);
   font-size: 18px;
   line-height: 1.6;
   margin: 0;
   max-width: 510px;
 }
-.actions {
+.card :deep(.actions) {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 16px;
   margin-top: 34px;
 }
-.btn {
+.card :deep(.btn) {
   background: var(--ink);
   color: var(--cream);
   display: inline-flex;
@@ -74,12 +74,12 @@
     background 0.2s ease,
     color 0.2s ease;
 }
-.btn.ghost {
+.card :deep(.btn.ghost) {
   background: transparent;
   border: 1px solid var(--ink);
   color: var(--ink);
 }
-.btn:hover {
+.card :deep(.btn:hover) {
   background: var(--sun);
   color: var(--ink);
 }

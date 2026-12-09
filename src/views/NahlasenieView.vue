@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Navbar from '../components/layout/Navbar.vue'
-import FooterSection from '../components/layout/FooterSection.vue'
 import { sendReport } from '../services/reportService'
 
 const router = useRouter()
@@ -38,9 +37,11 @@ async function submitContact(event) {
     <Navbar />
     <main class="report-content">
       <div class="report-shell">
-        <RouterLink to="/" class="report-back">← Späť na hlavnú stránku</RouterLink>
-
         <section class="report-card">
+          <RouterLink to="/" class="auth-back-link">
+            <span aria-hidden="true">←</span>
+            Späť na hlavnú stránku
+          </RouterLink>
           <p class="report-label">POMÔŽTE NÁM SA ZLEPŠIŤ</p>
           <h1>Nahlásenie <em>problému</em></h1>
           <p class="report-intro">
@@ -75,7 +76,7 @@ async function submitContact(event) {
               <textarea
                 id="problem-description"
                 name="description"
-                rows="7"
+                rows="3"
                 placeholder="Opíšte, kde ste problém našli a čo sa stalo..."
                 required
               ></textarea>
@@ -96,12 +97,45 @@ async function submitContact(event) {
 
 <style scoped>
 .report-page {
-  background:
-    linear-gradient(120deg, rgba(10, 18, 7, 0.9), rgba(10, 18, 7, 0.62)),
-    url('/IMG/mountain-clouds.jpg') center / cover;
+  background: url('/IMG/mountain-clouds.jpg') center / cover no-repeat;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.auth-back-link {
+  align-items: center;
+  background:
+    linear-gradient(var(--forest), var(--forest)) left center / 0 100% no-repeat,
+    var(--paper);
+  border: 1px solid var(--forest);
+  color: var(--forest);
+  display: inline-flex;
+  font-size: 11px;
+  font-weight: 700;
+  gap: 10px;
+  letter-spacing: 0.06em;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background-size 0.3s ease,
+    color 0.3s ease;
+}
+
+.auth-back-link:hover {
+  background-size:
+    100% 100%,
+    auto;
+  color: var(--sun);
+}
+
+.auth-back-link:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 4px;
 }
 
 .report-content {
@@ -109,46 +143,35 @@ async function submitContact(event) {
   display: flex;
   flex: 1;
   justify-content: center;
-  padding: clamp(32px, 6vh, 64px) 20px;
+  min-height: 0;
+  padding: 10px clamp(14px, 4vw, 36px);
 }
 
 .report-shell {
   margin: 0 auto;
-  max-width: 760px;
+  max-width: 880px;
   width: 100%;
 }
 
-.report-back {
-  color: var(--cream);
-  display: inline-block;
-  font-size: 14px;
-  margin-bottom: 20px;
-  transition: color 0.2s ease;
-}
-
-.report-back:hover {
-  color: var(--sun-light);
-}
-
 .report-card {
-  background: var(--ink);
-  border: 1px solid rgba(248, 246, 240, 0.14);
-  color: var(--cream);
-  padding: clamp(28px, 6vw, 64px);
+  background: var(--cream);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: clamp(18px, 3vh, 32px) clamp(20px, 4vw, 42px);
 }
 
 .report-label {
-  color: var(--sun);
+  color: var(--moss);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  margin: 0 0 18px;
+  letter-spacing: 0.12em;
+  margin: 0 0 8px;
 }
 
 .report-card h1 {
-  font-size: clamp(42px, 8vw, 76px);
+  font-size: clamp(32px, 5vh, 52px);
   letter-spacing: -0.07em;
-  line-height: 0.95;
+  line-height: 1;
   margin: 0;
 }
 
@@ -158,79 +181,85 @@ async function submitContact(event) {
 }
 
 .report-intro {
-  color: var(--muted-light);
-  font-size: 16px;
-  line-height: 1.65;
-  margin: 20px 0 34px;
-  max-width: 520px;
+  color: var(--moss);
+  font-size: 14px;
+  line-height: 1.45;
+  margin: 8px 0 16px;
+  max-width: 600px;
 }
 
 .report-form {
   display: grid;
-  gap: 22px;
+  gap: 12px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .report-field {
   display: grid;
-  gap: 9px;
+  gap: 5px;
+}
+
+.report-field:nth-child(3),
+.report-footer {
+  grid-column: 1 / -1;
 }
 
 .report-field label {
-  color: var(--cream);
-  font-size: 14px;
+  color: var(--ink);
+  font-size: 13px;
   font-weight: 600;
 }
 
 .report-field input,
 .report-field select,
 .report-field textarea {
-  background: rgba(248, 246, 240, 0.06);
-  border: 1px solid rgba(248, 246, 240, 0.25);
+  background: var(--paper);
+  border: 1px solid var(--moss);
   border-radius: 0;
-  color: var(--cream);
+  color: var(--ink);
   font: inherit;
-  padding: 14px 15px;
+  padding: 9px 11px;
   width: 100%;
 }
 
 .report-field input::placeholder,
 .report-field textarea::placeholder {
-  color: rgba(248, 246, 240, 0.48);
+  color: var(--moss);
 }
 
 .report-field select:invalid {
-  color: rgba(248, 246, 240, 0.48);
+  color: var(--moss);
 }
 
 .report-field select option {
-  background: var(--ink);
-  color: var(--cream);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .report-field input:focus,
 .report-field select:focus,
 .report-field textarea:focus {
   border-color: var(--sun);
-  outline: 2px solid rgba(217, 164, 65, 0.22);
+  outline: 2px solid var(--sun);
   outline-offset: 1px;
 }
 
 .report-field textarea {
-  min-height: 170px;
-  resize: vertical;
+  min-height: 78px;
+  resize: none;
 }
 
 .report-footer {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
+  gap: 12px;
   justify-content: space-between;
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .report-footer p {
-  color: var(--muted-light);
+  color: var(--moss);
   font-size: 13px;
   line-height: 1.5;
   margin: 0;
@@ -246,12 +275,8 @@ async function submitContact(event) {
   display: inline-flex;
   font: inherit;
   font-weight: 700;
-  gap: 18px;
   justify-content: center;
-  padding: 14px 20px;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+  padding: 11px 16px;
 }
 
 .report-submit:hover {
@@ -260,15 +285,30 @@ async function submitContact(event) {
 }
 
 .report-submit:focus-visible,
-.report-back:focus-visible {
-  outline: 2px solid var(--sun-light);
+.auth-back-link:focus-visible {
+  outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
 
+.report-page :deep(.navbar li:nth-last-child(2) .nav-link) {
+  background: var(--sun);
+  transition: none;
+}
+
+.report-page :deep(.navbar li:nth-last-child(2) .nav-link:hover) {
+  background: var(--sun);
+  color: var(--ink);
+  transform: none;
+}
+
 @media (max-width: 520px) {
-  .report-content {
-    padding-left: 14px;
-    padding-right: 14px;
+  .report-form {
+    grid-template-columns: 1fr;
+  }
+
+  .report-field:nth-child(3),
+  .report-footer {
+    grid-column: auto;
   }
 
   .report-footer {
@@ -278,6 +318,39 @@ async function submitContact(event) {
 
   .report-submit {
     width: 100%;
+  }
+}
+
+@media (max-height: 700px) {
+  .report-content {
+    padding-bottom: 4px;
+    padding-top: 4px;
+  }
+
+  .auth-back-link {
+    margin-bottom: 10px;
+  }
+
+  .report-card {
+    padding-bottom: 14px;
+    padding-top: 14px;
+  }
+
+  .report-label {
+    margin-bottom: 5px;
+  }
+
+  .report-intro {
+    margin-bottom: 10px;
+    margin-top: 5px;
+  }
+
+  .report-form {
+    gap: 8px 12px;
+  }
+
+  .report-field textarea {
+    min-height: 62px;
   }
 }
 </style>

@@ -8,5 +8,15 @@
     "message": "dasdadads",
     "consent": true,
     "submittedAt": "2026-12-04T14:57:05.348Z"
+  },
+  {
+    "id": 2,
+    "name": "admin",
+    "email": "admin@example.com",
+    "phone": "421 949999999",
+    "subject": "pripojit",
+    "message": "dasdasdasdasdasdad",
+    "consent": true,
+    "submittedAt": "2026-12-07T16:29:49.759Z"
   }
 ]

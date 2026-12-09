@@ -1,5 +1,6 @@
+
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, computed } from 'vue'
 import { fetchGalleryPhotos } from '../../services/galleryService'
 import { useIntersectionObserver } from '../../composables/useIntersectionObserver'
 
@@ -9,6 +10,9 @@ const photos = ref([])
 const loading = ref(true)
 const sectionElement = ref(null)
 const isVisible = ref(false)
+
+// Maximálne 5 fotografií
+const visiblePhotos = computed(() => photos.value.slice(0, 5))
 
 useIntersectionObserver(
   sectionElement,
@@ -29,12 +33,13 @@ onMounted(async () => {
 })
 
 function showPhoto(direction) {
-  const count = photos.value.length
+  const count = visiblePhotos.value.length
   if (count === 0) return
 
   activePhoto.value = (activePhoto.value + direction + count) % count
 }
 </script>
+
 <template>
   <section
     id="galeria"
@@ -46,32 +51,52 @@ function showPhoto(direction) {
 
     <p v-if="loading">Načítavam galériu…</p>
     <p v-else-if="errorMessage" role="alert">{{ errorMessage }}</p>
-    <p v-else-if="photos.length === 0">Galéria je prázdna.</p>
+    <p v-else-if="visiblePhotos.length === 0">Galéria je prázdna.</p>
 
     <template v-else>
       <div class="gallery-heading">
         <h2>Miesta,<br /><em>ktoré zostanú.</em></h2>
+
         <div class="gallery-controls">
-          <button type="button" aria-label="Predchádzajúca fotografia" @click="showPhoto(-1)">
+          <button
+            type="button"
+            aria-label="Predchádzajúca fotografia"
+            @click="showPhoto(-1)"
+          >
             ←
           </button>
-          <span
-            >{{ String(activePhoto + 1).padStart(2, '0') }} /
-            {{ String(photos.length).padStart(2, '0') }}</span
+
+          <span>
+            {{ String(activePhoto + 1).padStart(2, '0') }} /
+            {{ String(visiblePhotos.length).padStart(2, '0') }}
+          </span>
+
+          <button
+            type="button"
+            aria-label="Ďalšia fotografia"
+            @click="showPhoto(1)"
           >
-          <button type="button" aria-label="Ďalšia fotografia" @click="showPhoto(1)">→</button>
+            →
+          </button>
         </div>
       </div>
 
       <figure class="gallery-frame">
-        <img :src="photos[activePhoto].src" :alt="photos[activePhoto].title" loading="lazy" />
+        <img
+          :src="visiblePhotos[activePhoto].src"
+          :alt="visiblePhotos[activePhoto].title"
+          loading="lazy"
+        />
+
         <figcaption>
-          <span>{{ photos[activePhoto].title }}</span>
+          <span>{{ visiblePhotos[activePhoto].title }}</span>
           <span>KST KOSTRÍN</span>
         </figcaption>
       </figure>
     </template>
 
-    <RouterLink class="text-link" to="/galeria"> Pozrieť celú galériu<span>↗</span> </RouterLink>
+    <RouterLink class="text-link" to="/galeria">
+      Pozrieť celú galériu<span>↗</span>
+    </RouterLink>
   </section>
 </template>

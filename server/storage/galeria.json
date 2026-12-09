@@ -1,16 +1,71 @@
 [
   { "src": "/IMG/hory_zapad_2.webp", 
-    "title": "Západ slnka nad horami" 
+    "title": "Západ slnka nad horami",
+    "description": "Večerné svetlo sa stráca za horskými štítmi a krajinu zalieva teplý odtieň zapadajúceho slnka.",
+    "year": 2025,
+    "month": 9
   },
   { 
     "src": "/IMG/Strazovsky_vrch_.jpg", 
-    "title": "Strážovský vrch" 
+    "title": "Strážovský vrch",
+    "description": "Pohľad na Strážovský vrch a jeho výrazný horský hrebeň.",
+    "year": 2025,
+    "month": 9
   },
   { 
     "src": "/IMG/kackar-mountains-9655200.webp", 
-    "title": "Horská cesta" 
+    "title": "Horská cesta",
+    "description": "Vysoké skalnaté štíty vystupujú nad horským terénom pri západe slnka.",
+    "year": 2025,
+    "month": 9
   },
-  { "src": "/IMG/lake-8305673.webp", 
-    "title": "Tiché horské jazero" 
+  {
+    "src": "/IMG/lake-8305673.webp",
+    "title": "Tiché horské jazero",
+    "description": "Pokojná vodná hladina pod zelenými kopcami a vzdialenými horskými hrebeňmi.",
+    "year": 2024,
+    "month": 6
+  },
+  {
+    "src": "/IMG/kackar-mountains-9655200.webp",
+    "title": "Vysoké Tatry",
+    "description": "Vysoké skalnaté štíty vystupujú nad horským terénom pri západe slnka.",
+    "year": 2024,
+    "month": 6
+  },
+  {
+    "src": "/IMG/mount-fuji-8010752_1920.jpg",
+    "title": "Horská krajina",
+    "description": "Skalnatý horský hrebeň sa vynára spod hustých oblakov.",
+    "year": 2024,
+    "month": 6
+  },
+  {
+    "src": "/IMG/mountain-9761503.webp",
+    "title": "Prírodné krásy",
+    "description": "Zasnežené vrcholy sa odrážajú v pokojnej hladine horského jazera.",
+    "year": 2023,
+    "month": 10
+  },
+  {
+    "src": "/IMG/hory_zapad_2.webp",
+    "title": "Západ slnka",
+    "description": "Večerné svetlo sa stráca za horskými štítmi a krajinu zalieva teplý odtieň zapadajúceho slnka.",
+    "year": 2023,
+    "month": 10
+  },
+  {
+    "src": "/IMG/mountains-8379756_1920.jpg",
+    "title": "Horské slnko",
+    "description": "Slnečné lúče osvetľujú skalnaté štíty nad tmavými horskými lesmi.",
+    "year": 2023,
+    "month": 10
+  },
+  {
+    "src": "/IMG/south-tyrol-8023224_1920.jpg",
+    "title": "Južný Tirol",
+    "description": "Horský hrebeň sa dvíha nad lesnatými svahmi v pokojnom večernom svetle.",
+    "year": 2023,
+    "month": 10
   }
 ]

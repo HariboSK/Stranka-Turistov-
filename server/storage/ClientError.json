@@ -1,0 +1,44 @@
+[
+  {
+    "timestamp": "2026-12-09T15:46:32.608Z",
+    "message": "No match for\n {\"name\":\"galeria-album\",\"params\":{\"collectionId\":\"bez-datumu\"}}",
+    "stack": "Error: No match for\n {\"name\":\"galeria-album\",\"params\":{\"collectionId\":\"bez-datumu\"}}\n    at createRouterError (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:601:16)\n    at Object.resolve (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:1954:24)\n    at Object.resolve (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:2460:32)\n    at ComputedRefImpl.fn (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:2159:17)\n    at refreshComputed (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:596:26)\n    at get value (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1600:3)\n    at useLink (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:2186:18)\n    at setup (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:2238:25)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at setupStatefulComponent (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:7040:23)",
+    "route": "/galeria",
+    "source": "setup function"
+  },
+  {
+    "timestamp": "2026-12-09T15:51:37.403Z",
+    "message": "No match for\n {\"name\":\"galeria-album\",\"params\":{\"collectionId\":\"bez-datumu\"}}",
+    "stack": "Error: No match for\n {\"name\":\"galeria-album\",\"params\":{\"collectionId\":\"bez-datumu\"}}\n    at createRouterError (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:601:16)\n    at Object.resolve (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:1954:24)\n    at Object.resolve (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:2460:32)\n    at ComputedRefImpl.fn (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:2159:17)\n    at refreshComputed (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:596:26)\n    at get value (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1600:3)\n    at useLink (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:2186:18)\n    at setup (http://localhost:5173/node_modules/.vite/deps/vue-router.js?v=7cd6a68d:2238:25)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at setupStatefulComponent (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:7040:23)",
+    "route": "/galeria",
+    "source": "setup function"
+  },
+  {
+    "timestamp": "2026-12-09T16:04:51.120Z",
+    "message": "_ctx.openPhoto is not a function",
+    "stack": "TypeError: _ctx.openPhoto is not a function\n    at onSelect (http://localhost:5173/src/views/GaleriaView.vue?t=1796832252035:91:42)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at callWithAsyncErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1967:15)\n    at emit (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:4896:15)\n    at _createElementBlock.onClick._cache.<computed>._cache.<computed> (http://localhost:5173/src/components/gallery/GalleryCard.vue:57:56)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at callWithAsyncErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1967:15)\n    at HTMLButtonElement.invoker (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:7981:10)",
+    "route": "/galeria",
+    "source": "component event handler"
+  },
+  {
+    "timestamp": "2026-12-09T16:04:51.799Z",
+    "message": "_ctx.openPhoto is not a function",
+    "stack": "TypeError: _ctx.openPhoto is not a function\n    at onSelect (http://localhost:5173/src/views/GaleriaView.vue?t=1796832252035:91:42)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at callWithAsyncErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1967:15)\n    at emit (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:4896:15)\n    at _createElementBlock.onClick._cache.<computed>._cache.<computed> (http://localhost:5173/src/components/gallery/GalleryCard.vue:57:56)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at callWithAsyncErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1967:15)\n    at HTMLButtonElement.invoker (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:7981:10)",
+    "route": "/galeria",
+    "source": "component event handler"
+  },
+  {
+    "timestamp": "2026-12-09T16:04:52.239Z",
+    "message": "_ctx.openPhoto is not a function",
+    "stack": "TypeError: _ctx.openPhoto is not a function\n    at onSelect (http://localhost:5173/src/views/GaleriaView.vue?t=1796832252035:91:42)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at callWithAsyncErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1967:15)\n    at emit (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:4896:15)\n    at _createElementBlock.onClick._cache.<computed>._cache.<computed> (http://localhost:5173/src/components/gallery/GalleryCard.vue:57:56)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at callWithAsyncErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1967:15)\n    at HTMLButtonElement.invoker (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:7981:10)",
+    "route": "/galeria",
+    "source": "component event handler"
+  },
+  {
+    "timestamp": "2026-12-09T16:04:52.424Z",
+    "message": "_ctx.openPhoto is not a function",
+    "stack": "TypeError: _ctx.openPhoto is not a function\n    at onSelect (http://localhost:5173/src/views/GaleriaView.vue?t=1796832252035:91:42)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at callWithAsyncErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1967:15)\n    at emit (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:4896:15)\n    at _createElementBlock.onClick._cache.<computed>._cache.<computed> (http://localhost:5173/src/components/gallery/GalleryCard.vue:57:56)\n    at callWithErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1960:17)\n    at callWithAsyncErrorHandling (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:1967:15)\n    at HTMLButtonElement.invoker (http://localhost:5173/node_modules/.vite/deps/vue.runtime.esm-bundler-CWNVreLk.js?v=ae695430:7981:10)",
+    "route": "/galeria",
+    "source": "component event handler"
+  }
+]
