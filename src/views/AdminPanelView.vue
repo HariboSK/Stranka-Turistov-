@@ -38,6 +38,7 @@ async function logout() {
     <nav class="admin-nav" aria-label="Administrácia">
       <RouterLink :to="{ name: 'admin-akcie' }" class="tab-btn">Spravovať Akcie</RouterLink>
       <RouterLink :to="{ name: 'admin-galeria' }" class="tab-btn">Spravovať Fotky</RouterLink>
+      <RouterLink :to="{ name: 'admin-nastavenia' }" class="tab-btn">Nastavenia</RouterLink>
     </nav>
 
     <main class="admin-content">

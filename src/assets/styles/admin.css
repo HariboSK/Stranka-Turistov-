@@ -646,6 +646,102 @@
   margin-left: auto;
 }
 
+.admin-settings-list {
+  display: grid;
+  gap: 20px;
+}
+
+.admin-settings-card {
+  background: #fff;
+  border: 1px solid rgba(217, 164, 65, 0.45);
+  border-top: 4px solid var(--sun);
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.admin-settings-card-heading {
+  align-items: center;
+  border-bottom: 1px solid var(--admin-line);
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+}
+
+.admin-settings-card-heading .admin-eyebrow {
+  margin-bottom: 7px;
+}
+
+.admin-settings-card-heading h2 {
+  color: var(--ink);
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.admin-settings-mark {
+  color: #92702f;
+  font: 12px monospace;
+  letter-spacing: 0.12em;
+}
+
+.admin-settings-form {
+  display: grid;
+  gap: 18px;
+}
+
+.admin-settings-form .admin-field > span {
+  font-size: 12px;
+}
+
+.admin-settings-save {
+  width: 100%;
+}
+
+.admin-settings-description {
+  color: #555;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: -5px 0 18px;
+}
+
+.admin-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.admin-settings-file {
+  display: none;
+}
+
+.admin-settings-danger {
+  border-top-color: #a3392c;
+}
+
+.admin-settings-danger .admin-settings-card-heading .admin-eyebrow {
+  color: #a3392c;
+}
+
+.admin-button-danger {
+  --button-background: #a3392c;
+  --button-color: #fff;
+  --button-hover-background: #76281f;
+  --button-hover-color: #fff;
+  background:
+    linear-gradient(var(--button-hover-background), var(--button-hover-background)) left center / 0
+      100% no-repeat,
+    var(--button-background);
+  border-color: #a3392c !important;
+  color: var(--button-color) !important;
+}
+
+.admin-button-danger:hover {
+  background-size:
+    100% 100%,
+    auto;
+  color: var(--button-hover-color) !important;
+}
+
 @media (max-width: 640px) {
   .admin-header-content {
     flex-wrap: wrap;
@@ -703,6 +799,11 @@
 
   .admin-empty-state > .admin-text-button {
     margin-left: 72px;
+  }
+
+  .admin-settings-actions > .admin-button,
+  .admin-settings-danger > .admin-button {
+    width: 100%;
   }
 }
 

@@ -110,6 +110,11 @@ const router = createRouter({
           name: 'admin-galeria',
           component: () => import('../views/AdminGaleriaView.vue'),
         },
+        {
+          path: 'nastavenia',
+          name: 'admin-nastavenia',
+          component: () => import('../views/AdminNastaveniaView.vue'),
+        },
       ],
     },
     {
