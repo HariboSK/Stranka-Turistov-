@@ -5,6 +5,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { promisify } from 'node:util'
 
 const app = express()
+app.set('trust proxy', 1)
 const port = Number(process.env.PORT || 3001)
 const scrypt = promisify(scryptCallback)
 const dataFile = new URL('./storage/formular.json', import.meta.url)
@@ -562,6 +563,6 @@ app.use((error, _request, response, _next) => {
 
 await migrateLegacyPasswords()
 
-app.listen(port, () => {
+app.listen(port, '0.0.0.0', () => {
   console.log(`Backend API beží na http://localhost:${port}`)
 })

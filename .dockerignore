@@ -5,3 +5,7 @@ dist
 .vscode
 *.log
 *.local
+.env
+.env.*
+!.env.example
+server/storage
