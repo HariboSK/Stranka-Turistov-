@@ -1,5 +1,7 @@
 # Klub turistov Klátova Nová Ves
 
+GithubPages: 
+
 Webová stránka vytvorená pre **Klub turistov Klátova Nová Ves**, ktorá slúži ako miesto na prezentáciu klubu, zdieľanie turistických zážitkov a informovanie o pripravovaných turistických akciách.
 
 ## O projekte

@@ -1,18 +1,17 @@
 <script setup>
-import { onMounted, computed, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import Navbar from '../components/layout/Navbar.vue'
-import {fetchGalleryPhotos} from '../services/galleryService'
+import { fetchGalleryCollections } from '../services/galleryService'
 import FooterSection from '../components/layout/FooterSection.vue'
 import GalleryCard from '../components/gallery/GalleryCard.vue'
 
-const photos = ref([])
+const collections = ref([])
 const loading = ref(true)
 const errorMessage = ref('')
 
 onMounted(async () => {
   try {
-    const galleryPhotos = await fetchGalleryPhotos()
-    photos.value = galleryPhotos
+    collections.value = await fetchGalleryCollections()
   } catch (error) {
     errorMessage.value = 'Fotografie sa nepodarilo načítať. Skúste to znova neskôr.'
     console.error('Nepodarilo sa načítať fotky z galérie.', error)
@@ -75,15 +74,22 @@ onMounted(async () => {
       </div>
 
       <p class="gallery-msg-info" v-if="loading">Načítavam fotografie...</p>
-      <div class="gallery-grid" v-else-if="!loading && !errorMessage">
+      <p class="gallery-msg-error" v-else-if="errorMessage">{{ errorMessage }}</p>
+      <p class="gallery-msg-info" v-else-if="collections.length === 0">Galéria je prázdna.</p>
+      <div class="gallery-grid" v-else>
         <GalleryCard
-          v-for="(photo, index) in photos"
-          :key="index"
-          :photo="photo"
-          @select="() => openPhoto(photo)"
+          v-for="collection in collections"
+          :key="`${collection.collection}-${collection.year}-${collection.month}`"
+          :photo="{
+            src: collection.photos[0].src,
+            title: collection.collection,
+            description: `${collection.photos.length} fotografií`,
+            year: collection.year,
+            month: collection.month,
+          }"
+          @select="() => openPhoto(collection)"
         />
       </div>
-      <p class="gallery-msg-error" v-if="errorMessage">{{ errorMessage }}</p>
     </section>
   </main>
 
