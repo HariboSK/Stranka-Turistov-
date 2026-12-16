@@ -89,12 +89,28 @@ const router = createRouter({
     },
     {
       path: '/admin/panel',
-      name: 'admin-panel',
       component: () => import('../views/AdminPanelView.vue'),
       meta: {
         requiresAuth: true,
         requiresAdmin: true,
       },
+      children: [
+        {
+          path: '',
+          name: 'admin-panel',
+          redirect: { name: 'admin-akcie' },
+        },
+        {
+          path: 'akcie',
+          name: 'admin-akcie',
+          component: () => import('../views/AdminAkcieView.vue'),
+        },
+        {
+          path: 'galeria',
+          name: 'admin-galeria',
+          component: () => import('../views/AdminGaleriaView.vue'),
+        },
+      ],
     },
     {
       path: '/user',

@@ -1,6 +1,5 @@
 # Klub turistov Klátova Nová Ves
-
-GithubPages: 
+Stránku navštívite na tejto URL adrese: https://haribosk.github.io/Stranka-Turistov-/
 
 Webová stránka vytvorená pre **Klub turistov Klátova Nová Ves**, ktorá slúži ako miesto na prezentáciu klubu, zdieľanie turistických zážitkov a informovanie o pripravovaných turistických akciách.
 
