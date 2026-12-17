@@ -40,3 +40,130 @@ export async function fetchGalleryPhotos() {
     })),
   )
 }
+
+export async function createGalleryPhoto(payload) {
+  const formData = new FormData()
+  formData.append('collection', payload.collection ?? '')
+  formData.append('year', String(payload.year ?? ''))
+  formData.append('month', String(payload.month ?? ''))
+  formData.append('title', payload.title ?? '')
+  formData.append('description', payload.description ?? '')
+  formData.append('src', payload.src ?? '')
+
+  if (payload.imageFile) {
+    formData.append('imageFile', payload.imageFile)
+  }
+
+  const response = await fetch('/api/admin/galeria', {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  })
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new Error(data?.message || 'Fotografiu sa nepodarilo uložiť.')
+  }
+
+  if (!data?.entry || !data?.photo || typeof data.photo.src !== 'string') {
+    throw new Error('Server vrátil neplatnú odpoveď po uložení fotografie.')
+  }
+
+  return data
+}
+
+export async function updateGalleryPhoto(original, payload) {
+  const formData = new FormData()
+  formData.append('originalCollection', original.collection)
+  formData.append('originalYear', String(original.year))
+  formData.append('originalMonth', String(original.month))
+  formData.append('originalSrc', original.src)
+
+  formData.append('collection', payload.collection ?? '')
+  formData.append('year', String(payload.year ?? ''))
+  formData.append('month', String(payload.month ?? ''))
+  formData.append('title', payload.title ?? '')
+  formData.append('description', payload.description ?? '')
+  formData.append('src', payload.src ?? '')
+
+  if (payload.imageFile) {
+    formData.append('imageFile', payload.imageFile)
+  }
+
+  const response = await fetch('/api/admin/galeria/photo', {
+    method: 'PUT',
+    credentials: 'include',
+    body: formData,
+  })
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new Error(data?.message || 'Fotografiu sa nepodarilo upraviť.')
+  }
+
+  return data
+}
+
+export async function deleteGalleryPhoto(photo) {
+  const response = await fetch('/api/admin/galeria/photo', {
+    method: 'DELETE',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      collection: photo.collection,
+      year: photo.year,
+      month: photo.month,
+      src: photo.src,
+    }),
+  })
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new Error(data?.message || 'Fotografiu sa nepodarilo odstrániť.')
+  }
+
+  return data
+}
+
+export async function updateGalleryCollection(original, next) {
+  const response = await fetch('/api/admin/galeria/collection', {
+    method: 'PUT',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      originalCollection: original.collection,
+      originalYear: original.year,
+      originalMonth: original.month,
+      collection: next.collection,
+      year: next.year,
+      month: next.month,
+    }),
+  })
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new Error(data?.message || 'Kolekciu sa nepodarilo upraviť.')
+  }
+
+  return data
+}
+
+export async function deleteGalleryCollection(collectionData) {
+  const response = await fetch('/api/admin/galeria/collection', {
+    method: 'DELETE',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      collection: collectionData.collection,
+      year: collectionData.year,
+      month: collectionData.month,
+    }),
+  })
+
+  const data = await response.json().catch(() => null)
+  if (!response.ok) {
+    throw new Error(data?.message || 'Kolekciu sa nepodarilo odstrániť.')
+  }
+
+  return data
+}

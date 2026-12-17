@@ -88,7 +88,7 @@ onUnmounted(() => {
     <section class="gallery-page-section">
       <div class="nadpis-akcie">
         <p class="section-label">02 / Z NAŠICH VÝPRAV</p>
-        <h2>Momenty z<br /><em>chodníka.</em></h2>
+        <h2>Momenty z<br /><em>akcií</em></h2>
       </div>
 
       <div class="gallery-filter-bar">

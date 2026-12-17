@@ -28,6 +28,22 @@ export async function createEvent(event) {
   return response.json()
 }
 
+export async function updateEvent(eventId, event) {
+  const response = await fetch(`/api/admin/events/${encodeURIComponent(eventId)}`, {
+    body: JSON.stringify(event),
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    method: 'PUT',
+  })
+
+  if (!response.ok) {
+    const result = await response.json().catch(() => null)
+    throw new Error(result?.message || 'Akciu sa nepodarilo upraviť.')
+  }
+
+  return response.json()
+}
+
 export async function deleteEvent(eventId) {
   const response = await fetch(`/api/admin/events/${encodeURIComponent(eventId)}`, {
     credentials: 'include',

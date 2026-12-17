@@ -1,14 +1,29 @@
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 
 const props = defineProps({
   initialValue: {
     type: Object,
     default: () => ({}),
   },
+  loading: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const emit = defineEmits(['submit', 'cancel'])
+
+function toDateInput(value) {
+  if (typeof value !== 'string') return ''
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value
+
+  const match = value.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/)
+  return match ? `${match[3]}-${match[2].padStart(2, '0')}-${match[1].padStart(2, '0')}` : ''
+}
+
+const formRef = ref(null)
+const requiredRule = (value) => Boolean(String(value ?? '').trim()) || 'Toto pole je povinné.'
 
 const form = reactive({
   title: '',
@@ -25,127 +40,146 @@ const form = reactive({
   source: '',
   sourceUrl: '',
   ...props.initialValue,
+  date: toDateInput(props.initialValue.date),
 })
 
-function submitForm() {
+async function submitForm() {
+  const result = await formRef.value.validate()
+  if (!result.valid) return
+
   emit('submit', { ...form })
 }
 </script>
 
 <template>
-  <form class="admin-form" @submit.prevent="submitForm">
+  <v-form ref="formRef" class="admin-form" @submit.prevent="submitForm">
     <div class="admin-form-heading">
       <div>
-        <p class="admin-eyebrow">Nový záznam</p>
-        <h3>Údaje o akcii</h3>
+        <p class="admin-eyebrow">{{ initialValue.id ? 'Úprava záznamu' : 'Nový záznam' }}</p>
+        <h3>{{ initialValue.id ? 'Upraviť akciu' : 'Údaje o akcii' }}</h3>
       </div>
       <span class="admin-form-mark" aria-hidden="true">01</span>
     </div>
 
-    <div class="admin-form-grid">
-      <label class="admin-field admin-field-wide">
-        <span>Názov akcie <b>*</b></span>
-        <input
+    <v-row>
+      <v-col cols="12">
+        <v-text-field
           v-model="form.title"
-          type="text"
-          name="title"
+          label="Názov akcie *"
           placeholder="napr. Výstup na Strážov"
-          required
+          :rules="[requiredRule]"
+          variant="outlined"
         />
-      </label>
-
-      <label class="admin-field">
-        <span>Kategória <b>*</b></span>
-        <input
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-text-field
           v-model="form.category"
-          type="text"
-          name="category"
+          label="Kategória *"
           placeholder="Horská túra"
-          required
+          :rules="[requiredRule]"
+          variant="outlined"
         />
-      </label>
-      <label class="admin-field">
-        <span>Dátum <b>*</b></span>
-        <input v-model="form.date" type="date" name="date" required />
-      </label>
-      <label class="admin-field">
-        <span>Čas stretnutia</span>
-        <input v-model="form.time" type="time" name="time" />
-      </label>
-      <label class="admin-field">
-        <span>Miesto / cieľ</span>
-        <input v-model="form.place" type="text" name="place" placeholder="Strážov" />
-      </label>
-      <label class="admin-field admin-field-wide">
-        <span>Miesto stretnutia</span>
-        <input
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-text-field
+          v-model="form.date"
+          label="Dátum *"
+          type="date"
+          :rules="[requiredRule]"
+          variant="outlined"
+        />
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-text-field v-model="form.time" label="Čas stretnutia" type="time" variant="outlined" />
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-text-field
+          v-model="form.place"
+          label="Miesto / cieľ"
+          placeholder="Strážov"
+          variant="outlined"
+        />
+      </v-col>
+      <v-col cols="12">
+        <v-text-field
           v-model="form.meeting"
-          type="text"
-          name="meeting"
+          label="Miesto stretnutia"
           placeholder="Parkovisko pri obecnom úrade"
+          variant="outlined"
         />
-      </label>
-      <label class="admin-field">
-        <span>Trasa</span>
-        <input
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-text-field
           v-model="form.route"
-          type="text"
-          name="route"
+          label="Trasa"
           placeholder="12 km · stredne náročná"
+          variant="outlined"
         />
-      </label>
-      <label class="admin-field">
-        <span>Vstupné / poznámka</span>
-        <input v-model="form.entry" type="text" name="entry" placeholder="Vstup voľný" />
-      </label>
-      <label class="admin-field admin-field-wide">
-        <span>Popis akcie</span>
-        <textarea
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-text-field
+          v-model="form.entry"
+          label="Vstupné / poznámka"
+          placeholder="Vstup voľný"
+          variant="outlined"
+        />
+      </v-col>
+      <v-col cols="12">
+        <v-textarea
           v-model="form.text"
-          name="text"
-          rows="3"
+          label="Popis akcie"
           placeholder="Krátky popis, ktorý sa zobrazí pri akcii."
+          rows="3"
+          variant="outlined"
         />
-      </label>
-      <label class="admin-field admin-field-wide">
-        <span>Čo si priniesť</span>
-        <textarea
+      </v-col>
+      <v-col cols="12">
+        <v-textarea
           v-model="form.bring"
-          name="bring"
-          rows="2"
+          label="Čo si priniesť"
           placeholder="Pevná obuv, voda, oblečenie podľa počasia..."
+          rows="2"
+          variant="outlined"
         />
-      </label>
-      <label class="admin-field admin-field-wide">
-        <span>Adresa obrázka</span>
-        <input v-model="form.image" type="text" name="image" placeholder="/IMG/nazov-suboru.webp" />
-        <small>Zadajte cestu k obrázku alebo jeho URL.</small>
-      </label>
-      <label class="admin-field">
-        <span>Zdroj obrázka</span>
-        <input
+      </v-col>
+      <v-col cols="12">
+        <v-text-field
+          v-model="form.image"
+          label="Adresa obrázka"
+          placeholder="/IMG/nazov-suboru.webp"
+          hint="Zadajte cestu k obrázku alebo jeho URL."
+          persistent-hint
+          variant="outlined"
+        />
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-text-field
           v-model="form.source"
-          type="text"
-          name="source"
+          label="Zdroj obrázka"
           placeholder="Názov autora alebo zdroja"
+          variant="outlined"
         />
-      </label>
-      <label class="admin-field">
-        <span>Odkaz na zdroj</span>
-        <input v-model="form.sourceUrl" type="url" name="sourceUrl" placeholder="https://" />
-      </label>
-    </div>
+      </v-col>
+      <v-col cols="12" md="6">
+        <v-text-field
+          v-model="form.sourceUrl"
+          label="Odkaz na zdroj"
+          placeholder="https://"
+          variant="outlined"
+        />
+      </v-col>
+    </v-row>
 
     <div class="admin-form-actions">
       <p><b>*</b> Povinné údaje</p>
       <div>
-        <button type="button" class="admin-button admin-button-quiet" @click="emit('cancel')">
+        <v-btn type="button" variant="text" :disabled="loading" @click="emit('cancel')">
           Zrušiť
-        </button>
-        <button type="submit" class="admin-button admin-button-primary"">
-          Pridať akciu <span aria-hidden="true">→</span>
-        </button>
+        </v-btn>
+        <v-btn type="submit" color="primary" :loading="loading">
+          {{ initialValue.id ? 'Uložiť zmeny' : 'Pridať akciu' }}
+        </v-btn>
       </div>
     </div>
-  </form>
+  </v-form>
 </template>

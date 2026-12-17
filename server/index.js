@@ -1,30 +1,127 @@
-import express from 'express'
-import session from 'express-session'
-import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto'
-import { readFile, writeFile } from 'node:fs/promises'
-import { promisify } from 'node:util'
+
+// 1. IMPORTY
+// Externé knižnice
+import express from 'express' // server na API endpoint (GET, POST, PUT, DELETE)
+import session from 'express-session' // Správa prihlásenia používateľov cez sessions a HTTP cookies
+import multer from 'multer' // Spracovanie nahraných súborov z formulárov (multipart/form-data)
+
+import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto' // Generovanie náhodnej soli (salt), bezpečné hashovanie a porovnávanie hesiel
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises' // Asynchrónna práca so súbormi a priečinkami (vytvorenie priečinka, čítanie, zápis, mazanie)
+import path from 'node:path' // Bezpečné skladanie ciest, čítanie prípon a overovanie ciest k súborom
+import { fileURLToPath } from 'node:url' // Prevod URL cesty (import.meta.url) na klasickú cestu na disku (vyžaduje ju napr. multer a express.static)
+import { promisify } from 'node:util' // Prevod callback funkcie (scrypt) na modernú funkciu s async/await
+
+// =============================================
+// 2. ZÁKLADNÁ KONFIGURÁCIA A CESTY K SÚBOROM
+// =============================================
 
 const app = express()
 const port = Number(process.env.PORT || 3001)
+const isProduction = process.env.NODE_ENV === 'production'
 const scrypt = promisify(scryptCallback)
-const dataFile = new URL('./storage/formular.json', import.meta.url)
-const reportFile = new URL('./storage/NahlasenieChyby.json', import.meta.url)
+
+// JSON súbory v priečinku ./storage/
 const usersFile = new URL('./storage/uzivatelia.json', import.meta.url)
 const eventsFile = new URL('./storage/akcie.json', import.meta.url)
-const isProduction = process.env.NODE_ENV === 'production'
+const routesFile = new URL('./storage/trasy.json', import.meta.url)
+const galleryFile = new URL('./storage/galeria.json', import.meta.url)
+const contactFile = new URL('./storage/formular.json', import.meta.url)
+const reportFile = new URL('./storage/NahlasenieChyby.json', import.meta.url)
 const clientErrorsFile = new URL('./storage/ClientError.json', import.meta.url)
+
+// Priečinok na nahrané obrázky galérie (../public/IMG/)
+const uploadDir = new URL('../public/IMG/', import.meta.url)
+const uploadDirPath = fileURLToPath(uploadDir)
 
 if (isProduction && !process.env.SESSION_SECRET) {
   throw new Error('V produkcii musí byť nastavená premenná SESSION_SECRET.')
 }
+
+// ===============================================
+// 3. KONŠTANTY A NASTAVENIE NAHRÁVANIA (MULTER)
+// ===============================================
+
+const allowedImageTypes = new Map([
+  ['image/jpeg', '.jpg'],
+  ['image/png', '.png'],
+  ['image/webp', '.webp'],
+  ['image/gif', '.gif'],
+])
+
+const optionalEventFields = [
+  'time',
+  'place',
+  'meeting',
+  'route',
+  'entry',
+  'text',
+  'bring',
+  'image',
+  'source',
+  'sourceUrl',
+]
+
+const eventMonthLabels = [
+  'JAN',
+  'FEB',
+  'MAR',
+  'APR',
+  'MÁJ',
+  'JÚN',
+  'JÚL',
+  'AUG',
+  'SEP',
+  'OKT',
+  'NOV',
+  'DEC',
+]
+
+const uploadGalleryImage = multer({
+  storage: multer.diskStorage({
+    destination: (_request, _file, callback) => {
+      callback(null, uploadDirPath)
+    },
+    filename: (_request, file, callback) => {
+      const originalExt = path.extname(file.originalname)
+      const ext = allowedImageTypes.get(file.mimetype) || originalExt.toLowerCase()
+      const baseName = path
+        .basename(file.originalname, originalExt)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+        .toLowerCase()
+
+      callback(null, `${Date.now()}-${baseName || 'fotka'}${ext}`)
+    },
+  }),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // max. 10 MB
+  },
+  fileFilter: (_request, file, callback) => {
+    if (allowedImageTypes.has(file.mimetype)) {
+      callback(null, true)
+    } else {
+      callback(new Error('Povolené sú len obrázky (JPG, PNG, WebP, GIF).'))
+    }
+  },
+})
+
+// ===================================================
+// 4. POMOCNÉ FUNKCIE – ČÍTANIE A ZÁPIS JSON SÚBOROV
+// ===================================================
 
 async function readUsers() {
   const users = JSON.parse(await readFile(usersFile, 'utf8'))
   if (!Array.isArray(users)) {
     throw new Error('Súbor uzivatelia.json musí obsahovať JSON pole.')
   }
-
   return users
+}
+
+async function writeUsers(users) {
+  await writeFile(usersFile, JSON.stringify(users, null, 2), 'utf8')
 }
 
 async function readEvents() {
@@ -32,16 +129,23 @@ async function readEvents() {
   if (!Array.isArray(events)) {
     throw new Error('Súbor akcie.json musí obsahovať JSON pole.')
   }
-
   return events
-}
-
-async function writeUsers(users) {
-  await writeFile(usersFile, JSON.stringify(users, null, 2), 'utf8')
 }
 
 async function writeEvents(events) {
   await writeFile(eventsFile, JSON.stringify(events, null, 2), 'utf8')
+}
+
+async function readGallery() {
+  const gallery = JSON.parse(await readFile(galleryFile, 'utf8'))
+  if (!Array.isArray(gallery)) {
+    throw new Error('Súbor galeria.json musí obsahovať JSON pole.')
+  }
+  return gallery
+}
+
+async function writeGallery(gallery) {
+  await writeFile(galleryFile, JSON.stringify(gallery, null, 2), 'utf8')
 }
 
 function getNextId(items) {
@@ -51,6 +155,119 @@ function getNextId(items) {
 
   return highestId + 1
 }
+
+// ==============================================
+// 5. POMOCNÉ FUNKCIE – GALÉRIA, OBRÁZKY A AKCIE
+// ==============================================
+
+function findCollectionIndex(gallery, { collection, year, month }) {
+  const normalized = String(collection ?? '').trim().toLowerCase()
+  const numYear = Number(year)
+  const numMonth = Number(month)
+
+  return gallery.findIndex(
+    (entry) =>
+      entry &&
+      typeof entry.collection === 'string' &&
+      entry.collection.trim().toLowerCase() === normalized &&
+      Number(entry.year) === numYear &&
+      Number(entry.month) === numMonth,
+  )
+}
+
+function isValidImageSrc(value) {
+  if (value.startsWith('/')) {
+    return !value.startsWith('//')
+  }
+
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+async function deleteUnusedImageFile(src, gallery) {
+  if (
+    typeof src !== 'string' ||
+    !src.startsWith('/IMG/') ||
+    src.includes('?') ||
+    src.includes('#')
+  ) {
+    return
+  }
+
+  const isUsedInGallery = gallery.some(
+    (entry) =>
+      Array.isArray(entry?.photos) && entry.photos.some((photo) => photo?.src === src),
+  )
+  if (isUsedInGallery) return
+
+  const events = await readEvents()
+  if (events.some((event) => event?.image === src)) return
+
+  const relativeSrc = src.slice('/IMG/'.length)
+  if (!relativeSrc || relativeSrc.includes('\0')) return
+
+  const resolvedPath = path.resolve(uploadDirPath, relativeSrc)
+  const relativeToDir = path.relative(uploadDirPath, resolvedPath)
+  if (!relativeToDir || relativeToDir.startsWith('..') || path.isAbsolute(relativeToDir)) {
+    return
+  }
+
+  await unlink(resolvedPath).catch((error) => {
+    if (error.code !== 'ENOENT') {
+      console.error('Nepodarilo sa zmazať súbor obrázka:', error)
+    }
+  })
+}
+
+function normalizeEventInput(input) {
+  const dateInput = input?.date
+  const parsedDate =
+    typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)
+      ? new Date(`${dateInput}T00:00:00.000Z`)
+      : null
+
+  if (
+    !input ||
+    typeof input.title !== 'string' ||
+    !input.title.trim() ||
+    typeof input.category !== 'string' ||
+    !input.category.trim() ||
+    !parsedDate ||
+    Number.isNaN(parsedDate.getTime()) ||
+    parsedDate.toISOString().slice(0, 10) !== dateInput
+  ) {
+    return { error: 'Názov, kategória a platný dátum sú povinné.' }
+  }
+
+  if (
+    optionalEventFields.some(
+      (field) => input[field] !== undefined && typeof input[field] !== 'string',
+    )
+  ) {
+    return { error: 'Údaje akcie majú neplatný formát.' }
+  }
+
+  const [year, month, day] = dateInput.split('-')
+  return {
+    event: {
+      date: `${Number(day)}.${Number(month)}.${year}`,
+      month: eventMonthLabels[Number(month) - 1],
+      title: input.title.trim(),
+      category: input.category.trim(),
+      ...Object.fromEntries(
+        optionalEventFields.map((field) => [field, input[field]?.trim() || '']),
+      ),
+    },
+  }
+}
+
+// =================================================
+// 6. POMOCNÉ FUNKCIE – HESLÁ, SESSION A OPRÁVNENIA
+// ==================================================
 
 async function hashPassword(password) {
   const salt = randomBytes(16).toString('hex')
@@ -93,6 +310,25 @@ async function migrateLegacyPasswords() {
   }
 }
 
+async function createUserSession(request, user, rememberMe) {
+  await new Promise((resolve, reject) => {
+    request.session.regenerate((error) => {
+      if (error) reject(error)
+      else resolve()
+    })
+  })
+
+  request.session.cookie.maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : null
+  request.session.userId = user.id
+
+  await new Promise((resolve, reject) => {
+    request.session.save((error) => {
+      if (error) reject(error)
+      else resolve()
+    })
+  })
+}
+
 async function requireAuth(request, response, next) {
   try {
     if (!request.session.userId) {
@@ -123,27 +359,12 @@ function requireAdmin(request, response, next) {
   return next()
 }
 
-async function createUserSession(request, user, rememberMe) {
-  await new Promise((resolve, reject) => {
-    request.session.regenerate((error) => {
-      if (error) reject(error)
-      else resolve()
-    })
-  })
+// ========================
+// 7. GLOBÁLNY MIDDLEWARE
+// =======================
 
-  request.session.cookie.maxAge = rememberMe ? 30 * 24 * 60 * 60 * 1000 : null
-  request.session.userId = user.id
-
-  await new Promise((resolve, reject) => {
-    request.session.save((error) => {
-      if (error) reject(error)
-      else resolve()
-    })
-  })
-}
-
-app.use(express.json())
-
+app.use(express.json()) // Parsuje JSON telo požiadaviek (request.body)
+app.use('/IMG', express.static(uploadDirPath)) // Sprístupní nahrané obrázky cez /IMG/...
 app.use(
   session({
     secret: process.env.SESSION_SECRET || 'local-development-session-secret',
@@ -157,34 +378,14 @@ app.use(
   }),
 )
 
-// Routa na administraciu, vyzaduje prihlasenie a rolu admina
-app.use('/api/admin', requireAuth, requireAdmin)
+// ===============================================
+// 8. GET API – ČÍTANIE / SŤAHOVANIE (FETCH) DÁT
+// ===============================================
 
-app.delete('/api/admin/events/:eventId', async (request, response, next) => {
-  try {
-    const eventId = Number(request.params.eventId)
-    if (!Number.isSafeInteger(eventId) || eventId < 1) {
-      return response.status(400).json({ message: 'ID akcie nie je platné.' })
-    }
-
-    const events = await readEvents()
-    if (!events.some((event) => event?.id === eventId)) {
-      return response.status(404).json({ message: 'Akcia neexistuje.' })
-    }
-
-    await writeEvents(events.filter((event) => event.id !== eventId))
-    return response.status(204).end()
-  } catch (error) {
-    return next(error)
-  }
-})
-
-//api na ziskanie udajov z trasy.json
+// Načítanie trás z trasy.json
 app.get('/api/trasy', async (_request, response, next) => {
   try {
-    const trasy = JSON.parse(
-      await readFile(new URL('./storage/trasy.json', import.meta.url), 'utf8'),
-    )
+    const trasy = JSON.parse(await readFile(routesFile, 'utf8'))
     if (!Array.isArray(trasy)) {
       throw new Error('Súbor trasy.json musí obsahovať JSON pole.')
     }
@@ -195,23 +396,16 @@ app.get('/api/trasy', async (_request, response, next) => {
   }
 })
 
-//api na ziskanie udajov z galerie.json
+// Načítanie galérie z galeria.json
 app.get('/api/galeria', async (_request, response, next) => {
   try {
-    const gallery = JSON.parse(
-      await readFile(new URL('./storage/galeria.json', import.meta.url), 'utf8'),
-    )
-    if (!Array.isArray(gallery)) {
-      throw new Error('Súbor galeria.json musí obsahovať JSON pole.')
-    }
-
-    return response.json(gallery)
+    return response.json(await readGallery())
   } catch (error) {
     return next(error)
   }
 })
 
-// api na ziskanie zoznamu akcii zo suboru akcie.json
+// Načítanie zoznamu akcií z akcie.json
 app.get('/api/events', async (_request, response, next) => {
   try {
     return response.json(await readEvents())
@@ -220,7 +414,7 @@ app.get('/api/events', async (_request, response, next) => {
   }
 })
 
-// API pre obľúbené akcie
+// Načítanie obľúbených akcií prihláseného používateľa
 app.get('/api/favorites', requireAuth, (request, response, next) => {
   try {
     let favourites = request.user.favourites
@@ -241,262 +435,34 @@ app.get('/api/favorites', requireAuth, (request, response, next) => {
   }
 })
 
-// POST 
-
-app.post('/api/admin/events', async (request, response, next) => {
+// Overenie, či je používateľ aktuálne prihlásený
+app.get('/api/auth/me', async (request, response, next) => {
   try {
-    const input = request.body
-    const dateInput = input?.date
-    const parsedDate =
-      typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)
-        ? new Date(`${dateInput}T00:00:00.000Z`)
-        : null
-
-    if (
-      !input ||
-      typeof input.title !== 'string' ||
-      !input.title.trim() ||
-      typeof input.category !== 'string' ||
-      !input.category.trim() ||
-      !parsedDate ||
-      Number.isNaN(parsedDate.getTime()) ||
-      parsedDate.toISOString().slice(0, 10) !== dateInput
-    ) {
-      return response.status(400).json({ message: 'Názov, kategória a platný dátum sú povinné.' })
-    }
-
-    const optionalFields = [
-      'time',
-      'place',
-      'meeting',
-      'route',
-      'entry',
-      'text',
-      'bring',
-      'image',
-      'source',
-      'sourceUrl',
-    ]
-    if (
-      optionalFields.some((field) => input[field] !== undefined && typeof input[field] !== 'string')
-    ) {
-      return response.status(400).json({ message: 'Údaje akcie majú neplatný formát.' })
-    }
-
-    const [year, month, day] = dateInput.split('-')
-    const monthLabels = [
-      'JAN',
-      'FEB',
-      'MAR',
-      'APR',
-      'MÁJ',
-      'JÚN',
-      'JÚL',
-      'AUG',
-      'SEP',
-      'OKT',
-      'NOV',
-      'DEC',
-    ]
-    const events = await readEvents()
-    const newEvent = {
-      id: getNextId(events),
-      date: `${Number(day)}.${Number(month)}.${year}`,
-      month: monthLabels[Number(month) - 1],
-      title: input.title.trim(),
-      category: input.category.trim(),
-      ...Object.fromEntries(optionalFields.map((field) => [field, input[field]?.trim() || ''])),
-    }
-
-    events.push(newEvent)
-    await writeEvents(events)
-    return response.status(201).json(newEvent)
-  } catch (error) {
-    return next(error)
-  }
-})
-
-app.post('/api/favorites/:eventId', requireAuth, async (request, response, next) => {
-  try {
-    const eventId = Number(request.params.eventId)
-    if (!Number.isInteger(eventId) || eventId < 1) {
-      return response.status(400).json({ message: 'ID akcie nie je platné.' })
-    }
-
-    const events = await readEvents()
-    if (!events.some((event) => event?.id === eventId)) {
-      return response.status(404).json({ message: 'Akcia neexistuje.' })
+    if (!request.session.userId) {
+      return response.json({ authenticated: false })
     }
 
     const users = await readUsers()
-    const user = users.find((item) => item?.id === request.user.id)
+    const user = users.find((item) => item?.id === request.session.userId)
     if (!user) {
-      return response.status(401).json({ message: 'Používateľ neexistuje.' })
+      return response.json({ authenticated: false })
     }
 
-    if (user.favourites === undefined) {
-      user.favourites = []
-    }
-    if (
-      !Array.isArray(user.favourites) ||
-      !user.favourites.every((id) => Number.isInteger(id) && id > 0)
-    ) {
-      throw new Error('Zoznam obľúbených akcií má neplatný formát.')
-    }
-
-    if (!user.favourites.includes(eventId)) {
-      user.favourites.push(eventId)
-    }
-
-    await writeUsers(users)
-    return response.json({ favourites: user.favourites })
-  } catch (error) {
-    return next(error)
-  }
-})
-
-app.delete('/api/favorites/:eventId', requireAuth, async (request, response, next) => {
-  try {
-    const eventId = Number(request.params.eventId)
-    if (!Number.isInteger(eventId) || eventId < 1) {
-      return response.status(400).json({ message: 'ID akcie nie je platné.' })
-    }
-
-    const users = await readUsers()
-    const user = users.find((item) => item?.id === request.user.id)
-    if (!user) {
-      return response.status(401).json({ message: 'Používateľ neexistuje.' })
-    }
-
-    if (user.favourites === undefined) {
-      user.favourites = []
-    }
-    if (
-      !Array.isArray(user.favourites) ||
-      !user.favourites.every((id) => Number.isInteger(id) && id > 0)
-    ) {
-      throw new Error('Zoznam obľúbených akcií má neplatný formát.')
-    }
-
-    user.favourites = user.favourites.filter((favoriteId) => favoriteId !== eventId)
-
-    await writeUsers(users)
-    return response.json({ favourites: user.favourites })
-  } catch (error) {
-    return next(error)
-  }
-})
-
-// api pre formular
-app.post('/api/contact', async (request, response, next) => {
-  try {
-    const { name, email, phone, subject, message, consent } = request.body ?? {}
-
-    if (
-      typeof name !== 'string' ||
-      !name.trim() ||
-      typeof email !== 'string' ||
-      !email.trim() ||
-      typeof subject !== 'string' ||
-      !subject.trim() ||
-      typeof message !== 'string' ||
-      !message.trim() ||
-      consent !== true
-    ) {
-      return response.status(400).json({ message: 'Skontroluj vyplnenie formulára a súhlas.' })
-    }
-
-    const submissions = JSON.parse(await readFile(dataFile, 'utf8'))
-    if (!Array.isArray(submissions)) {
-      throw new Error('Súbor formular.json musí obsahovať JSON pole.')
-    }
-
-    submissions.push({
-      id: getNextId(submissions),
-      name: name.trim(),
-      email: email.trim(),
-      phone: typeof phone === 'string' ? phone.trim() : '',
-      subject: subject.trim(),
-      message: message.trim(),
-      consent,
-      submittedAt: new Date().toISOString(),
+    const { id, role, email } = user
+    return response.json({
+      authenticated: true,
+      user: { id, role, email },
     })
-
-    await writeFile(dataFile, JSON.stringify(submissions, null, 2), 'utf8')
-    return response.status(201).json({ message: 'Správa bola úspešne uložená.' })
   } catch (error) {
     return next(error)
   }
 })
 
-//api pre report Nahlasenie chyby a nasledne ulozenie do suboru report.json
-app.post('/api/report', async (request, response, next) => {
-  try {
-    const { nadpis, subject, description } = request.body ?? {}
-    const reportTitle = typeof nadpis === 'string' ? nadpis.trim() : ''
+// ===============================================================
+// 9. POST API – VYTVÁRANIE, PRIHLÁSENIE A ODOSIELANIE FORMULÁROV
+// ==============================================================
 
-    if (
-      typeof subject !== 'string' ||
-      !subject.trim() ||
-      typeof description !== 'string' ||
-      !description.trim()
-    ) {
-      return response.status(400).json({ message: 'Skontroluj vyplnenie formulára.' })
-    }
-
-    const reports = JSON.parse(await readFile(reportFile, 'utf8'))
-    if (!Array.isArray(reports)) {
-      throw new Error('Súbor report.json musí obsahovať JSON pole.')
-    }
-
-    reports.push({
-      id: getNextId(reports),
-      nadpis: reportTitle || subject.trim(),
-      subject: subject.trim(),
-      description: description.trim(),
-      submittedAt: new Date().toISOString(),
-    })
-
-    await writeFile(reportFile, JSON.stringify(reports, null, 2), 'utf8')
-    return response.status(201).json({ message: 'Správa bola úspešne uložená.' })
-  } catch (error) {
-    return next(error)
-  }
-})
-
-app.post('/api/client-error', async (request, response, next) => {
-  try {
-    const { message, stack, route, source } = request.body ?? {}
-
-    if (typeof message !== 'string' || !message.trim()) {
-      return response.status(400).json({ message: 'Chýba popis chyby.' })
-    }
-
-    const errors = JSON.parse(await readFile(clientErrorsFile, 'utf8'))
-    if (!Array.isArray(errors)) {
-      throw new Error('ClientErrors.json musí obsahovať JSON pole.')
-    }
-
-    errors.push({
-      timestamp: new Date().toISOString(),
-      message: message.trim().slice(0, 500),
-      stack: typeof stack === 'string' ? stack.slice(0, 3000) : '',
-      route: typeof route === 'string' ? route.slice(0, 250) : '',
-      source: typeof source === 'string' ? source.slice(0, 80) : '',
-    })
-
-    await writeFile(
-      clientErrorsFile,
-      JSON.stringify(errors.slice(-200), null, 2),
-      'utf8',
-    )
-
-    return response.status(202).json({ message: 'Chyba bola zaznamenaná.' })
-  } catch (error) {
-    return next(error)
-  }
-})
-
+// Registrácia nového používateľa
 app.post('/api/auth/register', async (request, response, next) => {
   try {
     const { name, email, password } = request.body ?? {}
@@ -552,6 +518,7 @@ app.post('/api/auth/register', async (request, response, next) => {
   }
 })
 
+// Prihlásenie používateľa
 app.post('/api/auth/login', async (request, response, next) => {
   try {
     const { email, password, rememberMe } = request.body ?? {}
@@ -599,29 +566,7 @@ app.post('/api/auth/login', async (request, response, next) => {
   }
 })
 
-//api na overenie ci je uzivatel už prihlasenyu 
-app.get('/api/auth/me', async (request, response, next) => {
-  try {
-    if (!request.session.userId) {
-      return response.json({ authenticated: false })
-    }
-
-    const users = await readUsers()
-    const user = users.find((item) => item?.id === request.session.userId)
-    if (!user) {
-      return response.json({ authenticated: false })
-    }
-
-    const { id, role, email } = user
-    return response.json({
-      authenticated: true,
-      user: { id, role, email },
-    })
-  } catch (error) {
-    return next(error)
-  }
-})
-
+// Prepnutie session iba do zatvorenia prehliadača
 app.post('/api/auth/session-only', requireAuth, (request, response, next) => {
   request.session.cookie.maxAge = null
   request.session.save((error) => {
@@ -653,11 +598,565 @@ app.post('/api/auth/logout', (request, response, next) => {
   })
 })
 
+// Pridanie akcie do obľúbených
+app.post('/api/favorites/:eventId', requireAuth, async (request, response, next) => {
+  try {
+    const eventId = Number(request.params.eventId)
+    if (!Number.isInteger(eventId) || eventId < 1) {
+      return response.status(400).json({ message: 'ID akcie nie je platné.' })
+    }
+
+    const events = await readEvents()
+    if (!events.some((event) => event?.id === eventId)) {
+      return response.status(404).json({ message: 'Akcia neexistuje.' })
+    }
+
+    const users = await readUsers()
+    const user = users.find((item) => item?.id === request.user.id)
+    if (!user) {
+      return response.status(401).json({ message: 'Používateľ neexistuje.' })
+    }
+
+    if (user.favourites === undefined) {
+      user.favourites = []
+    }
+    if (
+      !Array.isArray(user.favourites) ||
+      !user.favourites.every((id) => Number.isInteger(id) && id > 0)
+    ) {
+      throw new Error('Zoznam obľúbených akcií má neplatný formát.')
+    }
+
+    if (!user.favourites.includes(eventId)) {
+      user.favourites.push(eventId)
+    }
+
+    await writeUsers(users)
+    return response.json({ favourites: user.favourites })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// Odoslanie kontaktného formulára do formular.json
+app.post('/api/contact', async (request, response, next) => {
+  try {
+    const { name, email, phone, subject, message, consent } = request.body ?? {}
+
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      typeof email !== 'string' ||
+      !email.trim() ||
+      typeof subject !== 'string' ||
+      !subject.trim() ||
+      typeof message !== 'string' ||
+      !message.trim() ||
+      consent !== true
+    ) {
+      return response.status(400).json({ message: 'Skontroluj vyplnenie formulára a súhlas.' })
+    }
+
+    const submissions = JSON.parse(await readFile(contactFile, 'utf8'))
+    if (!Array.isArray(submissions)) {
+      throw new Error('Súbor formular.json musí obsahovať JSON pole.')
+    }
+
+    submissions.push({
+      id: getNextId(submissions),
+      name: name.trim(),
+      email: email.trim(),
+      phone: typeof phone === 'string' ? phone.trim() : '',
+      subject: subject.trim(),
+      message: message.trim(),
+      consent,
+      submittedAt: new Date().toISOString(),
+    })
+
+    await writeFile(contactFile, JSON.stringify(submissions, null, 2), 'utf8')
+    return response.status(201).json({ message: 'Správa bola úspešne uložená.' })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// Nahlásenie chyby do NahlasenieChyby.json
+app.post('/api/report', async (request, response, next) => {
+  try {
+    const { nadpis, subject, description } = request.body ?? {}
+    const reportTitle = typeof nadpis === 'string' ? nadpis.trim() : ''
+
+    if (
+      typeof subject !== 'string' ||
+      !subject.trim() ||
+      typeof description !== 'string' ||
+      !description.trim()
+    ) {
+      return response.status(400).json({ message: 'Skontroluj vyplnenie formulára.' })
+    }
+
+    const reports = JSON.parse(await readFile(reportFile, 'utf8'))
+    if (!Array.isArray(reports)) {
+      throw new Error('Súbor NahlasenieChyby.json musí obsahovať JSON pole.')
+    }
+
+    reports.push({
+      id: getNextId(reports),
+      nadpis: reportTitle || subject.trim(),
+      subject: subject.trim(),
+      description: description.trim(),
+      submittedAt: new Date().toISOString(),
+    })
+
+    await writeFile(reportFile, JSON.stringify(reports, null, 2), 'utf8')
+    return response.status(201).json({ message: 'Správa bola úspešne uložená.' })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// Zaznamenanie chyby z frontendu do ClientError.json (max. posledných 200)
+app.post('/api/client-error', async (request, response, next) => {
+  try {
+    const { message, stack, route, source } = request.body ?? {}
+
+    if (typeof message !== 'string' || !message.trim()) {
+      return response.status(400).json({ message: 'Chýba popis chyby.' })
+    }
+
+    const errors = JSON.parse(await readFile(clientErrorsFile, 'utf8'))
+    if (!Array.isArray(errors)) {
+      throw new Error('Súbor ClientError.json musí obsahovať JSON pole.')
+    }
+
+    errors.push({
+      timestamp: new Date().toISOString(),
+      message: message.trim().slice(0, 500),
+      stack: typeof stack === 'string' ? stack.slice(0, 3000) : '',
+      route: typeof route === 'string' ? route.slice(0, 250) : '',
+      source: typeof source === 'string' ? source.slice(0, 80) : '',
+    })
+
+    await writeFile(clientErrorsFile, JSON.stringify(errors.slice(-200), null, 2), 'utf8')
+    return response.status(202).json({ message: 'Chyba bola zaznamenaná.' })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// ========================================
+// 10. DELETE API – POUŽÍVATEĽSKÉ MAZANIE
+// ========================================
+
+// Odobranie akcie z obľúbených
+app.delete('/api/favorites/:eventId', requireAuth, async (request, response, next) => {
+  try {
+    const eventId = Number(request.params.eventId)
+    if (!Number.isInteger(eventId) || eventId < 1) {
+      return response.status(400).json({ message: 'ID akcie nie je platné.' })
+    }
+
+    const users = await readUsers()
+    const user = users.find((item) => item?.id === request.user.id)
+    if (!user) {
+      return response.status(401).json({ message: 'Používateľ neexistuje.' })
+    }
+
+    if (user.favourites === undefined) {
+      user.favourites = []
+    }
+    if (
+      !Array.isArray(user.favourites) ||
+      !user.favourites.every((id) => Number.isInteger(id) && id > 0)
+    ) {
+      throw new Error('Zoznam obľúbených akcií má neplatný formát.')
+    }
+
+    user.favourites = user.favourites.filter((favoriteId) => favoriteId !== eventId)
+
+    await writeUsers(users)
+    return response.json({ favourites: user.favourites })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// ====================================================
+// 11. ADMIN API (vyžaduje prihlásenie + rolu "admin")
+// ====================================================
+
+// Dôležité: tento middleware musí stáť pred všetkými /api/admin/* routami
+app.use('/api/admin', requireAuth, requireAdmin)
+
+
+// Pridanie novej akcie
+app.post('/api/admin/events', async (request, response, next) => {
+  try {
+    const result = normalizeEventInput(request.body)
+    if (result.error) {
+      return response.status(400).json({ message: result.error })
+    }
+
+    const events = await readEvents()
+    const newEvent = { id: getNextId(events), ...result.event }
+    events.push(newEvent)
+    await writeEvents(events)
+    return response.status(201).json(newEvent)
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// Pridanie fotografie do existujúcej alebo novej kolekcie
+app.post('/api/admin/galeria', (request, response, next) => {
+  uploadGalleryImage.single('imageFile')(request, response, async (uploadError) => {
+    if (uploadError) {
+      const message =
+        uploadError.code === 'LIMIT_FILE_SIZE'
+          ? 'Obrázok je príliš veľký (max. 10 MB).'
+          : uploadError.message || 'Chyba pri nahrávaní obrázka.'
+      return response.status(400).json({ message })
+    }
+
+    const cleanupUploadedFile = async () => {
+      if (request.file?.path) {
+        await unlink(request.file.path).catch(() => {})
+      }
+    }
+
+    try {
+      const collection = String(request.body?.collection ?? '').trim()
+      const title = String(request.body?.title ?? '').trim()
+      const description = String(request.body?.description ?? '').trim()
+      const year = Number(request.body?.year)
+      const month = Number(request.body?.month)
+      const manualSrc = String(request.body?.src ?? '').trim()
+      const src = request.file ? `/IMG/${request.file.filename}` : manualSrc
+
+      if (!collection || !title) {
+        await cleanupUploadedFile()
+        return response.status(400).json({ message: 'Názov kolekcie a fotografie sú povinné.' })
+      }
+      if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+        await cleanupUploadedFile()
+        return response.status(400).json({ message: 'Rok musí byť celé číslo od 2000 do 2100.' })
+      }
+      if (!Number.isInteger(month) || month < 1 || month > 12) {
+        await cleanupUploadedFile()
+        return response.status(400).json({ message: 'Mesiac musí byť celé číslo od 1 do 12.' })
+      }
+      if (!src || (!request.file && !isValidImageSrc(src))) {
+        await cleanupUploadedFile()
+        return response.status(400).json({
+          message: 'Vyberte súbor obrázka alebo zadajte platnú URL / cestu začínajúcu na /.',
+        })
+      }
+
+      const gallery = await readGallery()
+      const newPhoto = { src, title, description }
+      const collectionIndex = findCollectionIndex(gallery, { collection, year, month })
+      let targetEntry = collectionIndex !== -1 ? gallery[collectionIndex] : null
+      const isNewCollection = !targetEntry
+
+      if (targetEntry) {
+        if (!Array.isArray(targetEntry.photos)) {
+          targetEntry.photos = []
+        }
+        targetEntry.photos.push(newPhoto)
+      } else {
+        targetEntry = {
+          collection,
+          year,
+          month,
+          photos: [newPhoto],
+        }
+        gallery.push(targetEntry)
+      }
+
+      await writeGallery(gallery)
+      return response.status(201).json({
+        entry: targetEntry,
+        photo: newPhoto,
+        createdCollection: isNewCollection,
+      })
+    } catch (error) {
+      await cleanupUploadedFile()
+      return next(error)
+    }
+  })
+})
+
+// --- ADMIN: PUT (úprava / nahradenie) ---
+
+// Úprava fotografie (texty, nový súbor / URL alebo presun do inej kolekcie)
+app.put('/api/admin/galeria/photo', (request, response, next) => {
+  uploadGalleryImage.single('imageFile')(request, response, async (uploadError) => {
+    if (uploadError) {
+      const message =
+        uploadError.code === 'LIMIT_FILE_SIZE'
+          ? 'Obrázok je príliš veľký (max. 10 MB).'
+          : uploadError.message || 'Chyba pri nahrávaní obrázka.'
+      return response.status(400).json({ message })
+    }
+
+    const cleanupUploadedFile = async () => {
+      if (request.file?.path) {
+        await unlink(request.file.path).catch(() => {})
+      }
+    }
+
+    try {
+      const originalCollection = String(request.body?.originalCollection ?? '').trim()
+      const originalYear = Number(request.body?.originalYear)
+      const originalMonth = Number(request.body?.originalMonth)
+      const originalSrc = String(request.body?.originalSrc ?? '').trim()
+
+      const collection = String(request.body?.collection ?? '').trim()
+      const title = String(request.body?.title ?? '').trim()
+      const description = String(request.body?.description ?? '').trim()
+      const year = Number(request.body?.year)
+      const month = Number(request.body?.month)
+      const manualSrc = String(request.body?.src ?? '').trim()
+      const newSrc = request.file ? `/IMG/${request.file.filename}` : manualSrc
+
+      if (!originalCollection || !originalSrc || !collection || !title) {
+        await cleanupUploadedFile()
+        return response.status(400).json({ message: 'Chýbajú povinné údaje fotografie.' })
+      }
+      if (
+        !Number.isInteger(year) ||
+        year < 2000 ||
+        year > 2100 ||
+        !Number.isInteger(month) ||
+        month < 1 ||
+        month > 12
+      ) {
+        await cleanupUploadedFile()
+        return response.status(400).json({ message: 'Neplatný rok alebo mesiac.' })
+      }
+      if (!newSrc || (!request.file && !isValidImageSrc(newSrc))) {
+        await cleanupUploadedFile()
+        return response.status(400).json({
+          message: 'Vyberte súbor obrázka alebo zadajte platnú URL / cestu začínajúcu na /.',
+        })
+      }
+
+      const gallery = await readGallery()
+      const originalCollectionIndex = findCollectionIndex(gallery, {
+        collection: originalCollection,
+        year: originalYear,
+        month: originalMonth,
+      })
+      if (originalCollectionIndex === -1) {
+        await cleanupUploadedFile()
+        return response.status(404).json({ message: 'Pôvodná kolekcia neexistuje.' })
+      }
+
+      const originalEntry = gallery[originalCollectionIndex]
+      const originalPhotoIndex = Array.isArray(originalEntry.photos)
+        ? originalEntry.photos.findIndex((photo) => photo?.src === originalSrc)
+        : -1
+      if (originalPhotoIndex === -1) {
+        await cleanupUploadedFile()
+        return response.status(404).json({ message: 'Pôvodná fotografia neexistuje.' })
+      }
+
+      const updatedPhoto = { src: newSrc, title, description }
+      const isSameCollection =
+        originalEntry.collection.trim().toLowerCase() === collection.toLowerCase() &&
+        Number(originalEntry.year) === year &&
+        Number(originalEntry.month) === month
+
+      let targetEntry
+      if (isSameCollection) {
+        originalEntry.photos[originalPhotoIndex] = updatedPhoto
+        targetEntry = originalEntry
+      } else {
+        originalEntry.photos.splice(originalPhotoIndex, 1)
+        if (originalEntry.photos.length === 0) {
+          gallery.splice(originalCollectionIndex, 1)
+        }
+
+        const targetIndex = findCollectionIndex(gallery, { collection, year, month })
+        if (targetIndex !== -1) {
+          targetEntry = gallery[targetIndex]
+          targetEntry.photos.push(updatedPhoto)
+        } else {
+          targetEntry = { collection, year, month, photos: [updatedPhoto] }
+          gallery.push(targetEntry)
+        }
+      }
+
+      await writeGallery(gallery)
+      if (originalSrc !== newSrc) {
+        await deleteUnusedImageFile(originalSrc, gallery)
+      }
+
+      return response.json({ entry: targetEntry, photo: updatedPhoto })
+    } catch (error) {
+      await cleanupUploadedFile()
+      return next(error)
+    }
+  })
+})
+
+// Úprava kolekcie (premenovanie / zmena dátumu; pri zhode s existujúcou sa zlúčia)
+app.put('/api/admin/galeria/collection', async (request, response, next) => {
+  try {
+    const originalCollection = String(request.body?.originalCollection ?? '').trim()
+    const originalYear = Number(request.body?.originalYear)
+    const originalMonth = Number(request.body?.originalMonth)
+    const collection = String(request.body?.collection ?? '').trim()
+    const year = Number(request.body?.year)
+    const month = Number(request.body?.month)
+
+    if (!originalCollection || !collection) {
+      return response.status(400).json({ message: 'Názov kolekcie je povinný.' })
+    }
+    if (
+      !Number.isInteger(year) ||
+      year < 2000 ||
+      year > 2100 ||
+      !Number.isInteger(month) ||
+      month < 1 ||
+      month > 12
+    ) {
+      return response.status(400).json({ message: 'Neplatný rok alebo mesiac.' })
+    }
+
+    const gallery = await readGallery()
+    const originalIndex = findCollectionIndex(gallery, {
+      collection: originalCollection,
+      year: originalYear,
+      month: originalMonth,
+    })
+    if (originalIndex === -1) {
+      return response.status(404).json({ message: 'Kolekcia neexistuje.' })
+    }
+
+    const targetIndex = findCollectionIndex(gallery, { collection, year, month })
+    let resultEntry
+    let merged = false
+
+    if (targetIndex !== -1 && targetIndex !== originalIndex) {
+      gallery[targetIndex].photos.push(...gallery[originalIndex].photos)
+      resultEntry = gallery[targetIndex]
+      gallery.splice(originalIndex, 1)
+      merged = true
+    } else {
+      gallery[originalIndex].collection = collection
+      gallery[originalIndex].year = year
+      gallery[originalIndex].month = month
+      resultEntry = gallery[originalIndex]
+    }
+
+    await writeGallery(gallery)
+    return response.json({ entry: resultEntry, merged })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+
+// Odstránenie akcie
+app.delete('/api/admin/events/:eventId', async (request, response, next) => {
+  try {
+    const eventId = Number(request.params.eventId)
+    if (!Number.isSafeInteger(eventId) || eventId < 1) {
+      return response.status(400).json({ message: 'ID akcie nie je platné.' })
+    }
+
+    const events = await readEvents()
+    if (!events.some((event) => event?.id === eventId)) {
+      return response.status(404).json({ message: 'Akcia neexistuje.' })
+    }
+
+    await writeEvents(events.filter((event) => event.id !== eventId))
+    return response.status(204).end()
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// Odstránenie jednej fotky (ak bola posledná v kolekcii, odstráni sa aj kolekcia)
+app.delete('/api/admin/galeria/photo', async (request, response, next) => {
+  try {
+    const { collection, year, month, src } = request.body ?? {}
+    if (!collection || !src) {
+      return response.status(400).json({ message: 'Chýbajú údaje o fotografii.' })
+    }
+
+    const gallery = await readGallery()
+    const collectionIndex = findCollectionIndex(gallery, { collection, year, month })
+    if (collectionIndex === -1) {
+      return response.status(404).json({ message: 'Kolekcia neexistuje.' })
+    }
+
+    const entry = gallery[collectionIndex]
+    const photoIndex = Array.isArray(entry.photos)
+      ? entry.photos.findIndex((photo) => photo?.src === src)
+      : -1
+    if (photoIndex === -1) {
+      return response.status(404).json({ message: 'Fotografia v kolekcii neexistuje.' })
+    }
+
+    const [removedPhoto] = entry.photos.splice(photoIndex, 1)
+    let collectionDeleted = false
+    if (entry.photos.length === 0) {
+      gallery.splice(collectionIndex, 1)
+      collectionDeleted = true
+    }
+
+    await writeGallery(gallery)
+    await deleteUnusedImageFile(removedPhoto.src, gallery)
+
+    return response.json({ collectionDeleted })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// Odstránenie celej kolekcie aj so všetkými jej fotkami
+app.delete('/api/admin/galeria/collection', async (request, response, next) => {
+  try {
+    const { collection, year, month } = request.body ?? {}
+    if (!collection) {
+      return response.status(400).json({ message: 'Chýba názov kolekcie.' })
+    }
+
+    const gallery = await readGallery()
+    const collectionIndex = findCollectionIndex(gallery, { collection, year, month })
+    if (collectionIndex === -1) {
+      return response.status(404).json({ message: 'Kolekcia neexistuje.' })
+    }
+
+    const [removedCollection] = gallery.splice(collectionIndex, 1)
+    const removedSrcs = Array.isArray(removedCollection.photos)
+      ? removedCollection.photos.map((photo) => photo?.src).filter(Boolean)
+      : []
+
+    await writeGallery(gallery)
+
+    for (const src of new Set(removedSrcs)) {
+      await deleteUnusedImageFile(src, gallery)
+    }
+
+    return response.json({ deletedPhotosCount: removedSrcs.length })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// ==============================================
+// 12. GLOBÁLNE SPRACOVANIE CHÝB A ŠTART SERVERA
+// ==============================================
+
 app.use((error, _request, response, _next) => {
   console.error(error)
   response.status(500).json({ message: 'Server nedokázal spracovať požiadavku.' })
 })
 
+await mkdir(uploadDirPath, { recursive: true })
 await migrateLegacyPasswords()
 
 app.listen(port, () => {

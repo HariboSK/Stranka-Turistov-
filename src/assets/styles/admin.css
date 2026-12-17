@@ -7,7 +7,60 @@
   min-height: 100vh;
 }
 
-.admin-panel button {
+.admin-vuetify-app {
+  font-family: inherit;
+}
+
+.admin-vuetify-app .v-btn,
+.admin-vuetify-app .v-card-title {
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.admin-vuetify-app .v-card {
+  border-radius: 0;
+}
+
+.admin-table-search {
+  margin-bottom: 16px;
+  max-width: 420px;
+}
+
+.admin-events-table {
+  border: 1px solid rgba(217, 164, 65, 0.45);
+}
+
+.admin-events-table .v-data-table__td {
+  font-size: 12px;
+}
+
+.admin-table-actions {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+
+.admin-table-empty {
+  color: #555;
+  padding: 24px;
+}
+
+.admin-vuetify-dialog {
+  border-top: 4px solid var(--sun);
+}
+
+.admin-dialog-actions {
+  padding: 12px 24px 20px;
+}
+
+.admin-vuetify-alert {
+  margin: 16px 0;
+}
+
+.admin-panel button:not(.v-btn) {
   --button-background: var(--ink);
   --button-color: var(--sun);
   --button-hover-background: var(--sun);
@@ -27,14 +80,14 @@
     color 0.35s ease;
 }
 
-.admin-panel button:hover:not(:disabled) {
+.admin-panel button:not(.v-btn):hover:not(:disabled) {
   background-size:
     100% 100%,
     auto;
   color: var(--button-hover-color);
 }
 
-.admin-panel button:focus-visible,
+.admin-panel button:not(.v-btn):focus-visible,
 .admin-panel a:focus-visible,
 .admin-panel input:focus-visible,
 .admin-panel select:focus-visible,
@@ -43,7 +96,7 @@
   outline-offset: 3px;
 }
 
-.admin-panel button:disabled {
+.admin-panel button:not(.v-btn):disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -808,7 +861,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .admin-panel button,
+  .admin-panel button:not(.v-btn),
   .admin-panel a,
   .admin-panel img {
     transition: none;
