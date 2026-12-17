@@ -142,8 +142,8 @@ function submitForm() {
         <button type="button" class="admin-button admin-button-quiet" @click="emit('cancel')">
           Zrušiť
         </button>
-        <button type="submit" class="admin-button admin-button-primary">
-          Pripraviť akciu <span aria-hidden="true">→</span>
+        <button type="submit" class="admin-button admin-button-primary"">
+          Pridať akciu <span aria-hidden="true">→</span>
         </button>
       </div>
     </div>

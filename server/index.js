@@ -40,6 +40,10 @@ async function writeUsers(users) {
   await writeFile(usersFile, JSON.stringify(users, null, 2), 'utf8')
 }
 
+async function writeEvents(events) {
+  await writeFile(eventsFile, JSON.stringify(events, null, 2), 'utf8')
+}
+
 function getNextId(items) {
   const highestId = items.reduce((highest, item) => {
     return Number.isInteger(item?.id) ? Math.max(highest, item.id) : highest
@@ -156,6 +160,25 @@ app.use(
 // Routa na administraciu, vyzaduje prihlasenie a rolu admina
 app.use('/api/admin', requireAuth, requireAdmin)
 
+app.delete('/api/admin/events/:eventId', async (request, response, next) => {
+  try {
+    const eventId = Number(request.params.eventId)
+    if (!Number.isSafeInteger(eventId) || eventId < 1) {
+      return response.status(400).json({ message: 'ID akcie nie je platné.' })
+    }
+
+    const events = await readEvents()
+    if (!events.some((event) => event?.id === eventId)) {
+      return response.status(404).json({ message: 'Akcia neexistuje.' })
+    }
+
+    await writeEvents(events.filter((event) => event.id !== eventId))
+    return response.status(204).end()
+  } catch (error) {
+    return next(error)
+  }
+})
+
 //api na ziskanie udajov z trasy.json
 app.get('/api/trasy', async (_request, response, next) => {
   try {
@@ -213,6 +236,81 @@ app.get('/api/favorites', requireAuth, (request, response, next) => {
     }
 
     return response.json({ favourites })
+  } catch (error) {
+    return next(error)
+  }
+})
+
+// POST 
+
+app.post('/api/admin/events', async (request, response, next) => {
+  try {
+    const input = request.body
+    const dateInput = input?.date
+    const parsedDate =
+      typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)
+        ? new Date(`${dateInput}T00:00:00.000Z`)
+        : null
+
+    if (
+      !input ||
+      typeof input.title !== 'string' ||
+      !input.title.trim() ||
+      typeof input.category !== 'string' ||
+      !input.category.trim() ||
+      !parsedDate ||
+      Number.isNaN(parsedDate.getTime()) ||
+      parsedDate.toISOString().slice(0, 10) !== dateInput
+    ) {
+      return response.status(400).json({ message: 'Názov, kategória a platný dátum sú povinné.' })
+    }
+
+    const optionalFields = [
+      'time',
+      'place',
+      'meeting',
+      'route',
+      'entry',
+      'text',
+      'bring',
+      'image',
+      'source',
+      'sourceUrl',
+    ]
+    if (
+      optionalFields.some((field) => input[field] !== undefined && typeof input[field] !== 'string')
+    ) {
+      return response.status(400).json({ message: 'Údaje akcie majú neplatný formát.' })
+    }
+
+    const [year, month, day] = dateInput.split('-')
+    const monthLabels = [
+      'JAN',
+      'FEB',
+      'MAR',
+      'APR',
+      'MÁJ',
+      'JÚN',
+      'JÚL',
+      'AUG',
+      'SEP',
+      'OKT',
+      'NOV',
+      'DEC',
+    ]
+    const events = await readEvents()
+    const newEvent = {
+      id: getNextId(events),
+      date: `${Number(day)}.${Number(month)}.${year}`,
+      month: monthLabels[Number(month) - 1],
+      title: input.title.trim(),
+      category: input.category.trim(),
+      ...Object.fromEntries(optionalFields.map((field) => [field, input[field]?.trim() || ''])),
+    }
+
+    events.push(newEvent)
+    await writeEvents(events)
+    return response.status(201).json(newEvent)
   } catch (error) {
     return next(error)
   }

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { fetchEvents } from '../services/eventService'
+import { createEvent, deleteEvent, fetchEvents } from '../services/eventService'
 import { fetchGalleryPhotos } from '../services/galleryService'
 
 export const useAdminStore = defineStore('admin', () => {
@@ -11,6 +11,16 @@ export const useAdminStore = defineStore('admin', () => {
     akcie.value = await fetchEvents()
   }
 
+  async function odstranAkciu(eventId) {
+    await deleteEvent(eventId)
+    akcie.value = akcie.value.filter((akcia) => akcia.id !== eventId)
+  }
+
+  async function pridajAkciu(akcia) {
+    const novaAkcia = await createEvent(akcia)
+    akcie.value.push(novaAkcia)
+  }
+
   async function nacitajFotky() {
     fotky.value = await fetchGalleryPhotos()
   }
@@ -19,6 +29,8 @@ export const useAdminStore = defineStore('admin', () => {
     akcie,
     fotky,
     nacitajAkcie,
+    odstranAkciu,
+    pridajAkciu,
     nacitajFotky,
   }
 })

@@ -11,3 +11,31 @@ export async function fetchEvents() {
 
   return events
 }
+
+export async function createEvent(event) {
+  const response = await fetch('/api/admin/events', {
+    body: JSON.stringify(event),
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    method: 'POST',
+  })
+
+  if (!response.ok) {
+    const result = await response.json().catch(() => null)
+    throw new Error(result?.message || 'Akciu sa nepodarilo pridať.')
+  }
+
+  return response.json()
+}
+
+export async function deleteEvent(eventId) {
+  const response = await fetch(`/api/admin/events/${encodeURIComponent(eventId)}`, {
+    credentials: 'include',
+    method: 'DELETE',
+  })
+
+  if (!response.ok) {
+    const result = await response.json().catch(() => null)
+    throw new Error(result?.message || 'Akciu sa nepodarilo odstrániť.')
+  }
+}

@@ -1,15 +1,52 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import AdminAkciaCard from '../components/admin/AdminAkciaCard.vue'
 import AdminAkciaForm from '../components/admin/AdminAkciaForm.vue'
 import { useAdminStore } from '../stores/admin'
 
-const emit = defineEmits(['save', 'cancel', 'edit', 'delete'])
+const emit = defineEmits(['edit', 'delete'])
 const adminStore = useAdminStore()
 const { akcie } = storeToRefs(adminStore)
 const isLoading = ref(true)
 const loadError = ref('')
+const deleteError = ref('')
+const pridatError = ref('')
+
+const jevidiet = ref(false)
+
+async function otvoritFormular() {
+  jevidiet.value = true
+  await nextTick()
+  document
+    .getElementById('admin-akcia-form')
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function zrusitUpravu() {
+  jevidiet.value = false
+}
+
+async function ulozitAkciu(akcia) {
+  pridatError.value = ''
+  try {
+    await adminStore.pridajAkciu(akcia)
+    jevidiet.value = false
+  } catch (error) {
+    pridatError.value = error instanceof Error ? error.message : 'Akciu sa nepodarilo pridať.'
+  }
+}
+
+async function odstranitAkciu(akcia) {
+  if (!window.confirm(`Naozaj chcete odstrániť akciu „${akcia.title}“?`)) return
+
+  deleteError.value = ''
+  try {
+    await adminStore.odstranAkciu(akcia.id)
+  } catch (error) {
+    deleteError.value = error instanceof Error ? error.message : 'Akciu sa nepodarilo odstrániť.'
+  }
+}
 
 onMounted(async () => {
   try {
@@ -33,15 +70,17 @@ onMounted(async () => {
           Vytvorte podujatie, doplňte praktické informácie a pripravte ho na zverejnenie.
         </p>
       </div>
-      <a class="admin-button admin-button-primary" href="#admin-akcia-form">+ Pridať akciu</a>
+      <a
+        class="admin-button admin-button-primary"
+        href="#admin-akcia-form"
+        @click.prevent="otvoritFormular"
+        >+ Pridať akciu</a
+      >
     </div>
 
-    <section class="admin-editor-card" aria-label="Formulár na pridanie akcie">
-      <AdminAkciaForm
-        id="admin-akcia-form"
-        @submit="emit('save', $event)"
-        @cancel="emit('cancel')"
-      />
+    <section class="admin-editor-card" aria-label="Formulár na pridanie akcie" v-if="jevidiet">
+      <AdminAkciaForm id="admin-akcia-form" @submit="ulozitAkciu" @cancel="zrusitUpravu" />
+      <p v-if="pridatError" class="admin-load-error" role="alert">{{ pridatError }}</p>
     </section>
 
     <section class="admin-list-section">
@@ -56,28 +95,28 @@ onMounted(async () => {
       </div>
 
       <p v-if="loadError" class="admin-load-error" role="alert">{{ loadError }}</p>
-      <p v-else-if="isLoading" class="admin-load-status" role="status">Načítavam akcie…</p>
-      <div v-else-if="akcie.length" class="admin-record-grid">
-        <AdminAkciaCard
-          v-for="akcia in akcie"
-          :key="akcia.id"
-          :akcia="akcia"
-          @edit="emit('edit', $event)"
-          @delete="emit('delete', $event)"
-        />
-      </div>
-      <div v-else class="admin-empty-state">
-        <span class="admin-empty-icon" aria-hidden="true">↗</span>
-        <div>
-          <h3>Zatiaľ tu nie sú žiadne akcie</h3>
-          <p>
-            Server zatiaľ nevrátil žiadne akcie. Formulár na pridávanie je pripravený na doplnenie
-            ukladania.
-          </p>
+      <p v-if="deleteError" class="admin-load-error" role="alert">{{ deleteError }}</p>
+      <div v-if="!loadError">
+        <p v-if="isLoading" class="admin-load-status" role="status">Načítavam akcie…</p>
+        <div v-else-if="akcie.length" class="admin-record-grid">
+          <AdminAkciaCard
+            v-for="akcia in akcie"
+            :key="akcia.id"
+            :akcia="akcia"
+            @edit="emit('edit', $event)"
+            @delete="odstranitAkciu"
+          />
         </div>
-        <a href="#admin-akcia-form" class="admin-text-button"
-          >Pridať prvú akciu <span aria-hidden="true">↑</span></a
-        >
+        <div v-else class="admin-empty-state">
+          <span class="admin-empty-icon" aria-hidden="true">↗</span>
+          <div>
+            <h3>Zatiaľ tu nie sú žiadne akcie</h3>
+            <p>Pridajte prvú akciu a zobrazte ju na stránke.</p>
+          </div>
+          <a href="#admin-akcia-form" class="admin-text-button" @click.prevent="otvoritFormular"
+            >Pridať prvú akciu <span aria-hidden="true">↑</span></a
+          >
+        </div>
       </div>
     </section>
   </div>

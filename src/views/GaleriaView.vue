@@ -1,15 +1,55 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Navbar from '../components/layout/Navbar.vue'
 import { fetchGalleryCollections } from '../services/galleryService'
 import FooterSection from '../components/layout/FooterSection.vue'
 import GalleryCard from '../components/gallery/GalleryCard.vue'
+import GalleryCollection from '../components/gallery/GalleryCollection.vue'
 
 const collections = ref([])
+const selectedCollection = ref(null)
+const selectedYear = ref('')
+const selectedMonth = ref('')
 const loading = ref(true)
 const errorMessage = ref('')
+const monthNames = [
+  'Január',
+  'Február',
+  'Marec',
+  'Apríl',
+  'Máj',
+  'Jún',
+  'Júl',
+  'August',
+  'September',
+  'Október',
+  'November',
+  'December',
+]
+const availableYears = computed(() =>
+  [...new Set(collections.value.map((collection) => collection.year))].sort((a, b) => b - a),
+)
+const availableMonths = computed(() =>
+  [...new Set(collections.value.map((collection) => collection.month))].sort((a, b) => a - b),
+)
+const filteredCollections = computed(() =>
+  collections.value.filter((collection) => {
+    const matchesYear = !selectedYear.value || String(collection.year) === selectedYear.value
+    const matchesMonth = !selectedMonth.value || String(collection.month) === selectedMonth.value
+
+    return matchesYear && matchesMonth
+  }),
+)
+
+function handleEscape(event) {
+  if (event.key === 'Escape') {
+    selectedCollection.value = null
+  }
+}
 
 onMounted(async () => {
+  window.addEventListener('keydown', handleEscape)
+
   try {
     collections.value = await fetchGalleryCollections()
   } catch (error) {
@@ -20,6 +60,9 @@ onMounted(async () => {
   }
 })
 
+onUnmounted(() => {
+  window.removeEventListener('keydown', handleEscape)
+})
 </script>
 
 <template>
@@ -37,8 +80,8 @@ onMounted(async () => {
 
     <section class="description-section">
       <div class="description-box">
-        Slovensko je krajinou hôr, lesov a dolín, ktorá každoročne láka tisíce turistov.
-        Klub slovenských turistov Kostrín spája ľudí, ktorí milujú prírodu, pohyb a priateľskú atmosféru.
+        Slovensko je krajinou hôr, lesov a dolín, ktorá každoročne láka tisíce turistov. Klub
+        slovenských turistov Kostrín spája ľudí, ktorí milujú prírodu, pohyb a priateľskú atmosféru.
       </div>
     </section>
 
@@ -55,20 +98,20 @@ onMounted(async () => {
         </div>
         <label class="gallery-filter-field">
           <span>Rok</span>
-          <select aria-label="Filtrovať galériu podľa roka">
+          <select v-model="selectedYear" aria-label="Filtrovať galériu podľa roka">
             <option value="">Všetky roky</option>
-            <option value="2025">2025</option>
-            <option value="2024">2024</option>
-            <option value="2023">2023</option>
+            <option v-for="year in availableYears" :key="year" :value="String(year)">
+              {{ year }}
+            </option>
           </select>
         </label>
         <label class="gallery-filter-field">
           <span>Mesiac</span>
-          <select aria-label="Filtrovať galériu podľa mesiaca">
+          <select v-model="selectedMonth" aria-label="Filtrovať galériu podľa mesiaca">
             <option value="">Všetky mesiace</option>
-            <option value="6">Jún</option>
-            <option value="9">September</option>
-            <option value="10">Október</option>
+            <option v-for="month in availableMonths" :key="month" :value="String(month)">
+              {{ monthNames[month - 1] }}
+            </option>
           </select>
         </label>
       </div>
@@ -76,9 +119,12 @@ onMounted(async () => {
       <p class="gallery-msg-info" v-if="loading">Načítavam fotografie...</p>
       <p class="gallery-msg-error" v-else-if="errorMessage">{{ errorMessage }}</p>
       <p class="gallery-msg-info" v-else-if="collections.length === 0">Galéria je prázdna.</p>
+      <p class="gallery-msg-info" v-else-if="filteredCollections.length === 0">
+        Pre zvolené obdobie sa nenašli žiadne kolekcie.
+      </p>
       <div class="gallery-grid" v-else>
         <GalleryCard
-          v-for="collection in collections"
+          v-for="collection in filteredCollections"
           :key="`${collection.collection}-${collection.year}-${collection.month}`"
           :photo="{
             src: collection.photos[0].src,
@@ -87,11 +133,17 @@ onMounted(async () => {
             year: collection.year,
             month: collection.month,
           }"
-          @select="() => openPhoto(collection)"
+          @select="selectedCollection = collection"
         />
       </div>
     </section>
   </main>
+
+  <GalleryCollection
+    v-if="selectedCollection"
+    :collection="selectedCollection"
+    @close="selectedCollection = null"
+  />
 
   <FooterSection />
 </template>
