@@ -1,7 +1,20 @@
 <script setup>
-const telefon = '+421 1121 5555'
-const email = 'info@gmail.com'
+import { onMounted, ref } from 'vue'
+import { fetchSettings } from '../../services/settingsService'
+
+const telefon = ref('+421 1121 5555')
+const email = ref('info@gmail.com')
 const facebook = 'https://www.facebook.com/KSTKostrin'
+
+onMounted(async () => {
+  try {
+    const settings = await fetchSettings()
+    telefon.value = settings.phone
+    email.value = settings.email
+  } catch (error) {
+    console.error('Kontaktné údaje sa nepodarilo načítať.', error)
+  }
+})
 </script>
 
 <template>

@@ -25,6 +25,7 @@ const usersFile = new URL('./storage/uzivatelia.json', import.meta.url)
 const eventsFile = new URL('./storage/akcie.json', import.meta.url)
 const routesFile = new URL('./storage/trasy.json', import.meta.url)
 const galleryFile = new URL('./storage/galeria.json', import.meta.url)
+const settingsFile = new URL('./storage/nastavenia.json', import.meta.url)
 const contactFile = new URL('./storage/formular.json', import.meta.url)
 const reportFile = new URL('./storage/NahlasenieChyby.json', import.meta.url)
 const clientErrorsFile = new URL('./storage/ClientError.json', import.meta.url)
@@ -146,6 +147,18 @@ async function readGallery() {
 
 async function writeGallery(gallery) {
   await writeFile(galleryFile, JSON.stringify(gallery, null, 2), 'utf8')
+}
+
+async function readSettings() {
+  const settings = JSON.parse(await readFile(settingsFile, 'utf8'))
+  if (!settings || typeof settings.phone !== 'string' || typeof settings.email !== 'string') {
+    throw new Error('Súbor nastavenia.json má neplatný formát.')
+  }
+  return settings
+}
+
+async function writeSettings(settings) {
+  await writeFile(settingsFile, JSON.stringify(settings, null, 2), 'utf8')
 }
 
 function getNextId(items) {
@@ -394,6 +407,14 @@ app.get('/api/trasy', async (_request, response, next) => {
 app.get('/api/galeria', async (_request, response, next) => {
   try {
     return response.json(await readGallery())
+  } catch (error) {
+    return next(error)
+  }
+})
+
+app.get('/api/settings', async (_request, response, next) => {
+  try {
+    return response.json(await readSettings())
   } catch (error) {
     return next(error)
   }
@@ -790,6 +811,21 @@ app.get('/api/admin/verify', (request, response) => {
     authorized: true,
     user: { id, role, email },
   })
+})
+
+app.put('/api/admin/settings', async (request, response, next) => {
+  try {
+    const phone = typeof request.body?.phone === 'string' ? request.body.phone.trim() : ''
+    const email = typeof request.body?.email === 'string' ? request.body.email.trim() : ''
+    if (!phone || phone.length > 40 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      return response.status(400).json({ message: 'Zadajte platný telefón a e-mail.' })
+    }
+    const settings = { phone, email }
+    await writeSettings(settings)
+    return response.json(settings)
+  } catch (error) {
+    return next(error)
+  }
 })
 
 
