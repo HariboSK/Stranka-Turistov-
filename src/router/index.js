@@ -203,7 +203,7 @@ router.beforeEach(async (to) => {
       try {
         await authStore.checkAuth()
       } catch {
-        // Presmerovanie na prihlásenie prebehne nižšie
+        // Presmerovanie na prihlásenie
       }
     }
 
