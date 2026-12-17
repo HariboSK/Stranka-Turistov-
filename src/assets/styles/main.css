@@ -1155,7 +1155,7 @@ button {
 }
 
 .skrytyNav li:nth-last-child(2) .nav-link:hover {
-  color: var(--olive-dark);
+  color: var(--sun);
   background-size:
     100% 100%,
     auto;

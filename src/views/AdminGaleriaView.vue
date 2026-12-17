@@ -58,10 +58,11 @@ const existujuceKolekcie = computed(() => {
   const map = new Map()
 
   for (const fotka of fotky.value) {
-    const key = `${fotka.collection.trim().toLowerCase()}|${fotka.year}|${fotka.month}`
+    const key = String(fotka.collectionId)
     if (!map.has(key)) {
       map.set(key, {
         key,
+        id: fotka.collectionId,
         collection: fotka.collection,
         year: fotka.year,
         month: fotka.month,
@@ -324,7 +325,7 @@ onMounted(async () => {
       <div v-else-if="fotky.length" class="admin-photo-grid">
         <AdminFotkaCard
           v-for="(fotka, index) in fotky"
-          :key="`${fotka.collection}-${fotka.year}-${fotka.month}-${fotka.src}-${index}`"
+          :key="`${fotka.collectionId}-${fotka.src}-${index}`"
           :fotka="fotka"
           @edit="upravitFotku"
           @delete="potvrditOdstranenieFotky"

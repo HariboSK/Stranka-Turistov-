@@ -160,19 +160,13 @@ function getNextId(items) {
 // 5. POMOCNÉ FUNKCIE – GALÉRIA, OBRÁZKY A AKCIE
 // ==============================================
 
-function findCollectionIndex(gallery, { collection, year, month }) {
-  const normalized = String(collection ?? '').trim().toLowerCase()
-  const numYear = Number(year)
-  const numMonth = Number(month)
+function findCollectionIndex(gallery, collectionId) {
+  const id = Number(collectionId)
+  return gallery.findIndex((entry) => entry && Number(entry.id) === id)
+}
 
-  return gallery.findIndex(
-    (entry) =>
-      entry &&
-      typeof entry.collection === 'string' &&
-      entry.collection.trim().toLowerCase() === normalized &&
-      Number(entry.year) === numYear &&
-      Number(entry.month) === numMonth,
-  )
+function getNextGalleryId(gallery) {
+  return gallery.reduce((highest, entry) => Math.max(highest, Number(entry?.id) || 0), 0) + 1
 }
 
 function isValidImageSrc(value) {
@@ -892,7 +886,10 @@ app.post('/api/admin/galeria', (request, response, next) => {
 
       const gallery = await readGallery()
       const newPhoto = { src, title, description }
-      const collectionIndex = findCollectionIndex(gallery, { collection, year, month })
+      const collectionIndex = gallery.findIndex((entry) =>
+        entry.collection.trim().toLowerCase() === collection.toLowerCase() &&
+        Number(entry.year) === year && Number(entry.month) === month,
+      )
       let targetEntry = collectionIndex !== -1 ? gallery[collectionIndex] : null
       const isNewCollection = !targetEntry
 
@@ -903,6 +900,7 @@ app.post('/api/admin/galeria', (request, response, next) => {
         targetEntry.photos.push(newPhoto)
       } else {
         targetEntry = {
+          id: getNextGalleryId(gallery),
           collection,
           year,
           month,
@@ -944,9 +942,7 @@ app.put('/api/admin/galeria/photo', (request, response, next) => {
     }
 
     try {
-      const originalCollection = String(request.body?.originalCollection ?? '').trim()
-      const originalYear = Number(request.body?.originalYear)
-      const originalMonth = Number(request.body?.originalMonth)
+      const originalCollectionId = Number(request.body?.originalCollectionId)
       const originalSrc = String(request.body?.originalSrc ?? '').trim()
 
       const collection = String(request.body?.collection ?? '').trim()
@@ -957,7 +953,7 @@ app.put('/api/admin/galeria/photo', (request, response, next) => {
       const manualSrc = String(request.body?.src ?? '').trim()
       const newSrc = request.file ? `/IMG/${request.file.filename}` : manualSrc
 
-      if (!originalCollection || !originalSrc || !collection || !title) {
+      if (!Number.isSafeInteger(originalCollectionId) || originalCollectionId < 1 || !originalSrc || !collection || !title) {
         await cleanupUploadedFile()
         return response.status(400).json({ message: 'Chýbajú povinné údaje fotografie.' })
       }
@@ -980,11 +976,7 @@ app.put('/api/admin/galeria/photo', (request, response, next) => {
       }
 
       const gallery = await readGallery()
-      const originalCollectionIndex = findCollectionIndex(gallery, {
-        collection: originalCollection,
-        year: originalYear,
-        month: originalMonth,
-      })
+      const originalCollectionIndex = findCollectionIndex(gallery, originalCollectionId)
       if (originalCollectionIndex === -1) {
         await cleanupUploadedFile()
         return response.status(404).json({ message: 'Pôvodná kolekcia neexistuje.' })
@@ -1015,12 +1007,15 @@ app.put('/api/admin/galeria/photo', (request, response, next) => {
           gallery.splice(originalCollectionIndex, 1)
         }
 
-        const targetIndex = findCollectionIndex(gallery, { collection, year, month })
+        const targetIndex = gallery.findIndex((entry) =>
+          entry.collection.trim().toLowerCase() === collection.toLowerCase() &&
+          Number(entry.year) === year && Number(entry.month) === month,
+        )
         if (targetIndex !== -1) {
           targetEntry = gallery[targetIndex]
           targetEntry.photos.push(updatedPhoto)
         } else {
-          targetEntry = { collection, year, month, photos: [updatedPhoto] }
+          targetEntry = { id: getNextGalleryId(gallery), collection, year, month, photos: [updatedPhoto] }
           gallery.push(targetEntry)
         }
       }
@@ -1041,14 +1036,12 @@ app.put('/api/admin/galeria/photo', (request, response, next) => {
 // Úprava kolekcie (premenovanie / zmena dátumu; pri zhode s existujúcou sa zlúčia)
 app.put('/api/admin/galeria/collection', async (request, response, next) => {
   try {
-    const originalCollection = String(request.body?.originalCollection ?? '').trim()
-    const originalYear = Number(request.body?.originalYear)
-    const originalMonth = Number(request.body?.originalMonth)
+    const originalCollectionId = Number(request.body?.originalCollectionId)
     const collection = String(request.body?.collection ?? '').trim()
     const year = Number(request.body?.year)
     const month = Number(request.body?.month)
 
-    if (!originalCollection || !collection) {
+    if (!Number.isSafeInteger(originalCollectionId) || originalCollectionId < 1 || !collection) {
       return response.status(400).json({ message: 'Názov kolekcie je povinný.' })
     }
     if (
@@ -1063,16 +1056,15 @@ app.put('/api/admin/galeria/collection', async (request, response, next) => {
     }
 
     const gallery = await readGallery()
-    const originalIndex = findCollectionIndex(gallery, {
-      collection: originalCollection,
-      year: originalYear,
-      month: originalMonth,
-    })
+    const originalIndex = findCollectionIndex(gallery, originalCollectionId)
     if (originalIndex === -1) {
       return response.status(404).json({ message: 'Kolekcia neexistuje.' })
     }
 
-    const targetIndex = findCollectionIndex(gallery, { collection, year, month })
+    const targetIndex = gallery.findIndex((entry) =>
+      entry.collection.trim().toLowerCase() === collection.toLowerCase() &&
+      Number(entry.year) === year && Number(entry.month) === month,
+    )
     let resultEntry
     let merged = false
 
@@ -1119,13 +1111,13 @@ app.delete('/api/admin/events/:eventId', async (request, response, next) => {
 // Odstránenie jednej fotky (ak bola posledná v kolekcii, odstráni sa aj kolekcia)
 app.delete('/api/admin/galeria/photo', async (request, response, next) => {
   try {
-    const { collection, year, month, src } = request.body ?? {}
-    if (!collection || !src) {
+    const { collectionId, src } = request.body ?? {}
+    if (!Number.isSafeInteger(Number(collectionId)) || Number(collectionId) < 1 || !src) {
       return response.status(400).json({ message: 'Chýbajú údaje o fotografii.' })
     }
 
     const gallery = await readGallery()
-    const collectionIndex = findCollectionIndex(gallery, { collection, year, month })
+    const collectionIndex = findCollectionIndex(gallery, collectionId)
     if (collectionIndex === -1) {
       return response.status(404).json({ message: 'Kolekcia neexistuje.' })
     }
@@ -1157,13 +1149,13 @@ app.delete('/api/admin/galeria/photo', async (request, response, next) => {
 // Odstránenie celej kolekcie aj so všetkými jej fotkami
 app.delete('/api/admin/galeria/collection', async (request, response, next) => {
   try {
-    const { collection, year, month } = request.body ?? {}
-    if (!collection) {
-      return response.status(400).json({ message: 'Chýba názov kolekcie.' })
+    const { collectionId } = request.body ?? {}
+    if (!Number.isSafeInteger(Number(collectionId)) || Number(collectionId) < 1) {
+      return response.status(400).json({ message: 'ID kolekcie nie je platné.' })
     }
 
     const gallery = await readGallery()
-    const collectionIndex = findCollectionIndex(gallery, { collection, year, month })
+    const collectionIndex = findCollectionIndex(gallery, collectionId)
     if (collectionIndex === -1) {
       return response.status(404).json({ message: 'Kolekcia neexistuje.' })
     }

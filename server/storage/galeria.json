@@ -19,7 +19,8 @@
         "title": "Horská cesta",
         "description": "Vysoké skalnaté štíty vystupujú nad horským terénom pri západe slnka."
       }
-    ]
+    ],
+    "id": 1
   },
   {
     "collection": "Vysoké Tatry",
@@ -41,7 +42,8 @@
         "title": "Horská krajina",
         "description": "Skalnatý horský hrebeň sa vynára spod hustých oblakov."
       }
-    ]
+    ],
+    "id": 2
   },
   {
     "collection": "Jesenné hory",
@@ -68,7 +70,8 @@
         "title": "Južný Tirol",
         "description": "Horský hrebeň sa dvíha nad lesnatými svahmi v pokojnom večernom svetle."
       }
-    ]
+    ],
+    "id": 3
   },
   {
     "collection": "dsadsa",
@@ -80,6 +83,7 @@
         "title": "fdsadsad",
         "description": "asdasdasdsad"
       }
-    ]
+    ],
+    "id": 4
   }
 ]

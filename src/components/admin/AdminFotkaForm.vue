@@ -33,10 +33,7 @@ const months = [
 
 const matchedCollection = props.initialValue?.collection
   ? props.collections.find(
-      (item) =>
-        item.collection === props.initialValue.collection &&
-        Number(item.year) === Number(props.initialValue.year) &&
-        Number(item.month) === Number(props.initialValue.month),
+      (item) => Number(item.id) === Number(props.initialValue.collectionId),
     )
   : null
 

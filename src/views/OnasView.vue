@@ -107,12 +107,12 @@ const stats = [
 
 /* Aby pravidlá cez scoped CSS spoľahlivo prešli do potomka Navbar.vue */
 .onas-page :deep(.header-ostatne:not(.header-home) .title-name h1),
-.onas-page :deep(.header-ostatne:not(.header-home)),
+.onas-page :deep(.header-ostatne:not(.header-home) .nav-link),
 .onas-page :deep(.header-ostatne:not(.header-home) .menu-button button) {
   color: var(--ink) !important;
 }
 
 .onas-page :deep(.header-ostatne:not(.header-home) .nav-link:hover) {
-  color: var(--olive-dark) !important;
+  color: var(--sun) !important;
 }
 </style>

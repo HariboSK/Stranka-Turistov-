@@ -125,7 +125,7 @@ onUnmounted(() => {
       <div class="gallery-grid" v-else>
         <GalleryCard
           v-for="collection in filteredCollections"
-          :key="`${collection.collection}-${collection.year}-${collection.month}`"
+          :key="collection.id"
           :photo="{
             src: collection.photos[0].src,
             title: collection.collection,

@@ -12,6 +12,7 @@ export async function fetchGalleryCollections() {
   for (const collection of collections) {
     if (
       !collection ||
+      !Number.isSafeInteger(collection.id) ||
       typeof collection.collection !== 'string' ||
       !Number.isInteger(collection.year) ||
       !Number.isInteger(collection.month) ||
@@ -34,6 +35,7 @@ export async function fetchGalleryPhotos() {
   return collections.flatMap((collection) =>
     collection.photos.map((photo) => ({
       ...photo,
+      collectionId: collection.id,
       collection: collection.collection,
       year: collection.year,
       month: collection.month,
@@ -74,9 +76,7 @@ export async function createGalleryPhoto(payload) {
 
 export async function updateGalleryPhoto(original, payload) {
   const formData = new FormData()
-  formData.append('originalCollection', original.collection)
-  formData.append('originalYear', String(original.year))
-  formData.append('originalMonth', String(original.month))
+  formData.append('originalCollectionId', String(original.collectionId))
   formData.append('originalSrc', original.src)
 
   formData.append('collection', payload.collection ?? '')
@@ -110,9 +110,7 @@ export async function deleteGalleryPhoto(photo) {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      collection: photo.collection,
-      year: photo.year,
-      month: photo.month,
+      collectionId: photo.collectionId,
       src: photo.src,
     }),
   })
@@ -131,9 +129,7 @@ export async function updateGalleryCollection(original, next) {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      originalCollection: original.collection,
-      originalYear: original.year,
-      originalMonth: original.month,
+      originalCollectionId: original.id,
       collection: next.collection,
       year: next.year,
       month: next.month,
@@ -154,9 +150,7 @@ export async function deleteGalleryCollection(collectionData) {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      collection: collectionData.collection,
-      year: collectionData.year,
-      month: collectionData.month,
+      collectionId: collectionData.id,
     }),
   })
 

@@ -45,6 +45,7 @@ export const useAdminStore = defineStore('admin', () => {
     const data = await createGalleryPhoto(payload)
     const novaFotka = {
       ...data.photo,
+      collectionId: data.entry.id,
       collection: data.entry.collection,
       year: data.entry.year,
       month: data.entry.month,
