@@ -207,7 +207,7 @@ button {
   font-size: 15px;
   letter-spacing: 0.18em;
 }
-.hero h1,
+.hero-content h1,
 .section-heading h2,
 .split-heading h2,
 .gallery-heading h2,
@@ -218,7 +218,7 @@ button {
   line-height: 0.86;
   margin: 25px 0;
 }
-.hero h1 {
+.hero-content h1 {
   font-family: 'Playfair Display', serif;
   font-size: clamp(72px, 9vw, 136px);
   font-weight: 700;
@@ -808,7 +808,7 @@ button {
     white-space: nowrap;
   }
 
-  .hero h1 {
+  .hero-content h1 {
     font-size: clamp(54px, 12vw, 82px);
   }
 
@@ -1466,7 +1466,7 @@ body:has(.section-pad) .wave-top {
     padding-top: 185px;
   }
 
-  .hero h1 {
+  .hero-content h1 {
     font-size: clamp(64px, 7vw, 100px);
     margin: 16px 0 20px;
   }
