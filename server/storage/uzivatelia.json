@@ -5,7 +5,8 @@
     "meno": "admin",
     "priezvisko": "admin",
     "email": "admin@example.com",
-    "passwordHash": "f17e2abf827efe37ffc37db30a192e53:f5417294dca21045bb60b655471d19324d3b55d9de491f8dc34248737c33e3cd0a57424123c0598ca6edcc77f808d1b42d744ff1d568f9f0756be0c89da4318f"
+    "passwordHash": "f17e2abf827efe37ffc37db30a192e53:f5417294dca21045bb60b655471d19324d3b55d9de491f8dc34248737c33e3cd0a57424123c0598ca6edcc77f808d1b42d744ff1d568f9f0756be0c89da4318f",
+    "favourites": []
   },
   {
     "id": 2,

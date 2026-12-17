@@ -789,6 +789,16 @@ app.delete('/api/favorites/:eventId', requireAuth, async (request, response, nex
 app.use('/api/admin', requireAuth, requireAdmin)
 
 
+// Overí na serveri, či má aktuálna session platné admin oprávnenia
+app.get('/api/admin/verify', (request, response) => {
+  const { id, role, email } = request.user
+  return response.json({
+    authorized: true,
+    user: { id, role, email },
+  })
+})
+
+
 // Pridanie novej akcie
 app.post('/api/admin/events', async (request, response, next) => {
   try {

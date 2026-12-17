@@ -2,6 +2,29 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import HomeView from '../views/HomeView.vue'
 
+// Priame overenie autorizácie proti chránenému admin API
+async function verifyAdminApi() {
+  try {
+    const response = await fetch('/api/admin/verify', {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+    })
+
+    if (response.status === 401) return 'unauthorized'
+    if (response.status === 403) return 'forbidden'
+    if (!response.ok) return 'error'
+
+    const data = await response.json().catch(() => null)
+    if (!data || typeof data.authorized !== 'boolean') return 'error'
+
+    return data.authorized && data.user?.role === 'admin' ? 'ok' : 'forbidden'
+  } catch (error) {
+    console.error('Nepodarilo sa overiť oprávnenia na admin API.', error)
+    return 'error'
+  }
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   scrollBehavior(to, _from, savedPosition) {
@@ -15,8 +38,7 @@ const router = createRouter({
         top: -90,
         behavior: 'instant',
       }
-    }
-    else if (to.name === 'akcie') {
+    } else if (to.name === 'akcie') {
       return {
         el: to.hash || '#akcie',
         top: -90,
@@ -145,7 +167,9 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const authStore = useAuthStore()
-  const needsAuthCheck = to.meta.requiresAuth || to.meta.requiresAdmin || to.name === 'Prihlasenie'
+  const requiresAdmin = to.matched.some((record) => record.meta.requiresAdmin)
+  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth) || requiresAdmin
+  const needsAuthCheck = requiresAuth || to.name === 'Prihlasenie'
 
   if (needsAuthCheck && !authStore.authChecked) {
     try {
@@ -153,22 +177,53 @@ router.beforeEach(async (to) => {
     } catch (error) {
       console.error('Nepodarilo sa overiť prihlásenie.', error)
 
-      if (to.meta.requiresAuth) {
-        return { name: 'Prihlasenie' }
+      if (requiresAuth) {
+        return { name: 'Prihlasenie', query: { redirect: to.fullPath } }
       }
     }
   }
 
-  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    return { name: 'Prihlasenie' }
+  if (requiresAuth && !authStore.isAuthenticated) {
+    return { name: 'Prihlasenie', query: { redirect: to.fullPath } }
   }
 
-  if (to.meta.requiresAdmin && !authStore.isAdmin) {
-    return authStore.isAuthenticated ? { name: 'user' } : { name: 'Prihlasenie' }
+  // Pri každom vstupe na admin stránku sa overí platná admin session priamo cez server
+  if (requiresAdmin) {
+    const adminStatus = await verifyAdminApi()
+
+    if (adminStatus === 'ok') {
+      return true
+    }
+
+    if (adminStatus === 'forbidden') {
+      return { name: 'user-details' }
+    }
+
+    if (adminStatus === 'unauthorized') {
+      try {
+        await authStore.checkAuth()
+      } catch {
+        // Presmerovanie na prihlásenie prebehne nižšie
+      }
+    }
+
+    return { name: 'Prihlasenie', query: { redirect: to.fullPath } }
   }
 
   if (to.name === 'Prihlasenie' && authStore.isAuthenticated) {
-    return authStore.isAdmin ? { name: 'admin-panel' } : { name: 'user' }
+    if (authStore.isAdmin) {
+      const adminStatus = await verifyAdminApi()
+      if (adminStatus === 'ok') {
+        return { name: 'admin-panel' }
+      }
+      if (adminStatus === 'forbidden') {
+        return { name: 'user-details' }
+      }
+      
+      return true
+    }
+
+    return { name: 'user-details' }
   }
 })
 
