@@ -6,10 +6,8 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [
-    vue(),
-    vueDevTools(),
-  ],
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/Stranka-Turistov-/' : '/',
+  plugins: [vue(), vueDevTools()],
   server: {
     proxy: {
       '/api': 'http://localhost:3001',
