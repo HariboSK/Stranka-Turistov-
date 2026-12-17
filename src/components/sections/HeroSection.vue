@@ -38,10 +38,10 @@ import Navbar from '../layout/Navbar.vue'
     </svg>
     <div class="hero-content">
       <p class="eyebrow">KLUB SLOVENSKÝCH TURISTOV</p>
-      <h1>Vonku je<br /><span class="hero-highlight">to najlepšie.</span></h1>
+      <h1>S nami<br /><span class="hero-highlight">sú zážitky</span></h1>
       <p class="hero-lead">
         Objavujeme slovenské hory, lesy a doliny. Spolu, vlastným tempom a s výhľadom, na ktorý sa
-        nezabúda.
+        nezabúda. Robíme akcie, zážitky a výlety pre všetkých, ktorí milujú prírodu a pohyb. Pridajte sa k nám a zažite dobrodružstvo, ktoré vás obohatí.
       </p>
       <div class="hero-actions">
         <a class="button button-light" href="#akcie">
