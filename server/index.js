@@ -817,6 +817,34 @@ app.post('/api/admin/events', async (request, response, next) => {
   }
 })
 
+// Úprava existujúcej akcie
+app.put('/api/admin/events/:eventId', async (request, response, next) => {
+  try {
+    const eventId = Number(request.params.eventId)
+    if (!Number.isSafeInteger(eventId) || eventId < 1) {
+      return response.status(400).json({ message: 'ID akcie nie je platné.' })
+    }
+
+    const result = normalizeEventInput(request.body)
+    if (result.error) {
+      return response.status(400).json({ message: result.error })
+    }
+
+    const events = await readEvents()
+    const eventIndex = events.findIndex((event) => event?.id === eventId)
+    if (eventIndex === -1) {
+      return response.status(404).json({ message: 'Akcia neexistuje.' })
+    }
+
+    const updatedEvent = { id: eventId, ...result.event }
+    events[eventIndex] = updatedEvent
+    await writeEvents(events)
+    return response.json(updatedEvent)
+  } catch (error) {
+    return next(error)
+  }
+})
+
 // Pridanie fotografie do existujúcej alebo novej kolekcie
 app.post('/api/admin/galeria', (request, response, next) => {
   uploadGalleryImage.single('imageFile')(request, response, async (uploadError) => {
