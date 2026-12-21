@@ -370,19 +370,22 @@ function requireAdmin(request, response, next) {
 // ========================
 // 7. GLOBÁLNY MIDDLEWARE
 // =======================
+app.set('trust proxy', 1)
 
-app.use(express.json()) // Parsuje JSON telo požiadaviek (request.body)
-app.use('/IMG', express.static(uploadDirPath)) // Sprístupní nahrané obrázky cez /IMG/...
+app.use(express.json())
+app.use('/IMG', express.static(uploadDirPath))
 app.use(express.static(frontendDir))
+
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || 'local-development-session-secret',
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     },
   }),
 )
@@ -806,15 +809,33 @@ app.delete('/api/favorites/:eventId', requireAuth, async (request, response, nex
 app.use('/api/admin', requireAuth, requireAdmin)
 
 
-// Overí na serveri, či má aktuálna session platné admin oprávnenia
+// Overí, či má aktuálna session platné admin oprávnenia
 app.get('/api/admin/verify', (request, response) => {
-  const { id, role, email } = request.user
+  const user = request.user || request.session?.user
+
+  if (!user) {
+    return response.status(401).json({
+      authorized: false,
+      message: 'Používateľ nie je prihlásený.',
+    })
+  }
+
+  if (user.role !== 'admin') {
+    return response.status(403).json({
+      authorized: false,
+      message: 'Nemáte administrátorské oprávnenia.',
+    })
+  }
+
   return response.json({
     authorized: true,
-    user: { id, role, email },
+    user: {
+      id: user.id,
+      role: user.role,
+      email: user.email,
+    },
   })
 })
-
 app.put('/api/admin/settings', async (request, response, next) => {
   try {
     const phone = typeof request.body?.phone === 'string' ? request.body.phone.trim() : ''
