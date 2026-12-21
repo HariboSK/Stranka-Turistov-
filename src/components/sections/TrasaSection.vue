@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { fetchRoutes } from '../../services/routeService'
 import { useCookieStore } from '../../stores/cookieStore'
 import { useIntersectionObserver } from '../../composables/useIntersectionObserver'
@@ -13,6 +13,15 @@ const isVisible = ref(false)
 
 const cookieStore = useCookieStore()
 
+watch(
+  () => cookieStore.mapyCookies,
+  (enabled) => {
+    activeMaps.value = enabled
+      ? Object.fromEntries(trasy.value.map((_, index) => [index, true]))
+      : {}
+  },
+)
+
 useIntersectionObserver(
   sectionElement,
   () => {
@@ -24,6 +33,9 @@ useIntersectionObserver(
 onMounted(async () => {
   try {
     trasy.value = await fetchRoutes()
+    if (cookieStore.mapyCookies) {
+      activeMaps.value = Object.fromEntries(trasy.value.map((_, index) => [index, true]))
+    }
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : 'Nastala chyba.'
   } finally {
@@ -32,9 +44,8 @@ onMounted(async () => {
 })
 
 function toggleMap(index) {
-    if (!cookieStore.mapyCookies) {
-      cookieStore.mapyCookies = true
-      cookieStore.saveConsent(cookieStore.mapyCookies)
+  if (!cookieStore.mapyCookies) {
+    cookieStore.setMapyCookies(true)
   }
 
   activeMaps.value[index] = !activeMaps.value[index]

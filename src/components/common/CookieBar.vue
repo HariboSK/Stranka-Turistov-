@@ -51,6 +51,10 @@ function reopenCookieSettings() {
   cookieSettingsOpen.value = true
 }
 
+function updateMapConsent(event) {
+  cookieStore.setMapyCookies(event.target.checked)
+}
+
 </script>
 
 <template>
@@ -99,9 +103,13 @@ function reopenCookieSettings() {
       <label
         ><input type="checkbox" v-model="rememberMeEnabled" /> Zapamätať si prihlásenie na 30dní</label
       >
-      <label
-        ><input type="checkbox" v-model="mapyCookiesEnabled" /> Cookies pre mapy</label
-      >
+      <label>
+        <input
+          type="checkbox"
+          :checked="cookieStore.mapyCookies"
+          @change="updateMapConsent"
+        />Cookies pre mapy
+      </label>
       <button
         type="button"
         class="cookies-btn cookies-btn-accept"

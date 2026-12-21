@@ -41,6 +41,14 @@ export const useCookieStore = defineStore('cookie', () => {
     consent.value = newConsent
   }
 
+  function setMapyCookies(enabled) {
+    saveConsent({
+      analytics: analytics.value,
+      rememberMe: rememberMe.value,
+      mapyCookies: enabled === true,
+    })
+  }
+
   return {
     consent,
     hasConsent,
@@ -48,5 +56,6 @@ export const useCookieStore = defineStore('cookie', () => {
     rememberMe,
     mapyCookies,
     saveConsent,
+    setMapyCookies,
   }
 })

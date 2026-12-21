@@ -19,6 +19,7 @@ const app = express()
 const port = Number(process.env.PORT || 3001)
 const isProduction = process.env.NODE_ENV === 'production'
 const scrypt = promisify(scryptCallback)
+const frontendDir = fileURLToPath(new URL('../dist/', import.meta.url))
 
 // JSON súbory v priečinku ./storage/
 const usersFile = new URL('./storage/uzivatelia.json', import.meta.url)
@@ -372,6 +373,7 @@ function requireAdmin(request, response, next) {
 
 app.use(express.json()) // Parsuje JSON telo požiadaviek (request.body)
 app.use('/IMG', express.static(uploadDirPath)) // Sprístupní nahrané obrázky cez /IMG/...
+app.use(express.static(frontendDir))
 app.use(
   session({
     secret: process.env.SESSION_SECRET || 'local-development-session-secret',
@@ -1216,6 +1218,14 @@ app.delete('/api/admin/galeria/collection', async (request, response, next) => {
 // ==============================================
 // 12. GLOBÁLNE SPRACOVANIE CHÝB A ŠTART SERVERA
 // ==============================================
+
+app.use((request, response, next) => {
+  if (request.method === 'GET' && !request.path.startsWith('/api/')) {
+    return response.sendFile(path.join(frontendDir, 'index.html'))
+  }
+
+  return next()
+})
 
 app.use((error, _request, response, _next) => {
   console.error(error)

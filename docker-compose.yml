@@ -1,8 +1,8 @@
 services:
-  api:
+  web:
     build:
       context: .
-      dockerfile: server/Dockerfile
+      dockerfile: Dockerfile
     environment:
       NODE_ENV: production
       PORT: 3001
@@ -10,6 +10,8 @@ services:
     volumes:
       - api-storage:/app/server/storage
       - api-images:/app/public/IMG
+    expose:
+      - "3001"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/trasy').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
@@ -17,17 +19,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
-
-  web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    depends_on:
-      api:
-        condition: service_healthy
-    expose:
-      - "80"
-    restart: unless-stopped
 
 volumes:
   api-storage:
