@@ -25,7 +25,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    ports:
+    expose:
       - "80"
     restart: unless-stopped
 

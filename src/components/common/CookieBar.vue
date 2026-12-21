@@ -1,11 +1,12 @@
 <script setup>
 import { ref } from 'vue'
 import { useAuthStore } from '../../stores/auth'
-import { useCookieStore } from '../../stores/cookieStore'
 import { setSessionOnly } from '../../services/authService'
 
-const authStore = useAuthStore()
+import { useCookieStore } from '../../stores/cookieStore'
+
 const cookieStore = useCookieStore()
+const authStore = useAuthStore()
 const cookiesVisible = ref(!cookieStore.hasConsent)
 const cookieSettingsOpen = ref(false)
 const analyticsEnabled = ref(cookieStore.analytics)
@@ -13,7 +14,11 @@ const rememberMeEnabled = ref(cookieStore.rememberMe)
 const mapyCookiesEnabled = ref(cookieStore.mapyCookies)
 const saveError = ref('')
 
-async function saveChoice(analytics, rememberMe = rememberMeEnabled.value, mapyCookies = mapyCookiesEnabled.value) {
+async function saveChoice({
+  analytics: allowAnalytics,
+  rememberMe = rememberMeEnabled.value,
+  mapyCookies = mapyCookiesEnabled.value,
+}) {
   saveError.value = ''
 
   try {
@@ -21,7 +26,11 @@ async function saveChoice(analytics, rememberMe = rememberMeEnabled.value, mapyC
       await setSessionOnly()
     }
 
-    cookieStore.saveConsent({ analytics, rememberMe, mapyCookies })
+    cookieStore.saveConsent({
+      analytics: allowAnalytics,
+      rememberMe,
+      mapyCookies,
+    })
   } catch (error) {
     saveError.value =
       error instanceof Error ? error.message : 'Nastavenie cookies sa nepodarilo uložiť.'
@@ -34,13 +43,14 @@ async function saveChoice(analytics, rememberMe = rememberMeEnabled.value, mapyC
 }
 
 function openCookieSettings() {
-  cookieSettingsOpen.value = true
+  cookieSettingsOpen.value = !cookieSettingsOpen.value
 }
 
 function reopenCookieSettings() {
   cookiesVisible.value = true
   cookieSettingsOpen.value = true
 }
+
 </script>
 
 <template>
@@ -75,11 +85,11 @@ function reopenCookieSettings() {
       <button
         type="button"
         class="cookies-btn cookies-btn-reject"
-        @click="saveChoice(false, false, false)"
+        @click="saveChoice({ analytics: false, rememberMe: false, mapyCookies: false })"
       >
         Odmietnuť
       </button>
-      <button type="button" class="cookies-btn cookies-btn-accept" @click="saveChoice(true, true, true)">
+      <button type="button" class="cookies-btn cookies-btn-accept" @click="saveChoice({ analytics: true, rememberMe: true, mapyCookies: true })">
         Prijať cookies
       </button>
     </div>
@@ -95,7 +105,7 @@ function reopenCookieSettings() {
       <button
         type="button"
         class="cookies-btn cookies-btn-accept"
-        @click="saveChoice(analyticsEnabled, rememberMeEnabled, mapyCookiesEnabled)"
+        @click="saveChoice({ analytics: analyticsEnabled, rememberMe: rememberMeEnabled, mapyCookies: mapyCookiesEnabled })"
       >
         Uložiť nastavenia
       </button>

@@ -32,11 +32,9 @@ onMounted(async () => {
 })
 
 function toggleMap(index) {
-  if (!cookieStore.mapyCookies) {
-    alert(
-      'Na zobrazenie mapy je potrebné povoliť cookies pre mapy. Môžete ich povoliť v nastaveniach cookies.',
-    )
-    return
+    if (!cookieStore.mapyCookies) {
+      cookieStore.mapyCookies = true
+      cookieStore.saveConsent(cookieStore.mapyCookies)
   }
 
   activeMaps.value[index] = !activeMaps.value[index]
@@ -97,7 +95,7 @@ function toggleMap(index) {
                 <button type="button" class="map-button" @click="toggleMap(index)">
                   📍 Zobraziť mapu trasy {{ trasa.id ?? index + 1 }}
                 </button>
-                <p class="map-info">Kliknutím načítate mapu a obsah Mapy.cz.</p>
+                <p class="map-info">Kliknutím načítate mapu a obsah Mapy.cz. a potvrdia sa cookies</p>
                 <a class="map-button" :href="trasa.odkazMapy" target="_blank" rel="noopener">
                   Otvoriť mapu v Mapy.cz ↗
                 </a>
