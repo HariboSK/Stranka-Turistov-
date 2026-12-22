@@ -247,24 +247,6 @@ button {
 .nav-side-link:hover {
   background: var(--olive-light);
 }
-.menu-panel-enter-active,
-.menu-panel-leave-active {
-  overflow: hidden;
-  transition:
-    opacity 0.25s ease,
-    max-height 0.3s ease;
-}
-.menu-panel-enter-from,
-.menu-panel-leave-to {
-  max-height: 0;
-  opacity: 0;
-}
-.menu-panel-enter-to,
-.menu-panel-leave-from {
-  max-height: 400px;
-  opacity: 1;
-}
-
 .section-label {
   color: var(--moss);
   font: 11px/1.4 monospace;

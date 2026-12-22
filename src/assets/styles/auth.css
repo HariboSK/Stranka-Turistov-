@@ -1,5 +1,4 @@
-.auth-page,
-.user-page {
+.auth-page {
   align-items: center;
   background:
     linear-gradient(rgba(10, 18, 7, 0.72), rgba(10, 18, 7, 0.72)),
@@ -9,8 +8,7 @@
   min-height: 100vh;
   padding: 50px 22px;
 }
-.auth-card,
-.user-card {
+.auth-card {
   margin-top: 80px;
   background: rgba(248, 246, 240, 0.96);
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.3);
@@ -90,8 +88,7 @@
 .auth-card .section-label {
   margin-bottom: 8px;
 }
-.auth-card h1,
-.user-card h1 {
+.auth-card h1 {
   font-size: clamp(48px, 8vw, 86px);
   letter-spacing: -0.08em;
   line-height: 0.86;
@@ -171,8 +168,7 @@
   line-height: 1.5;
   margin: 18px 0 0;
 }
-.auth-switch,
-.user-back {
+.auth-switch {
   color: var(--moss);
   display: block;
   font-size: 12px;
@@ -185,13 +181,8 @@
   cursor: pointer;
   padding: 0;
 }
-.auth-switch:hover,
-.user-back:hover {
+.auth-switch:hover {
   color: var(--sun);
-}
-.user-card p:not(.section-label) {
-  color: var(--moss);
-  line-height: 1.6;
 }
 @media (max-width: 600px) {
   .form-mascot {

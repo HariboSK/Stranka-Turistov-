@@ -618,8 +618,7 @@ button {
 .event-row:last-child {
   border-bottom: 1px solid rgba(248, 246, 240, 0.2);
 }
-.event-row time,
-.event-place {
+.event-row time {
   color: var(--sun);
   font: 10px monospace;
 }
@@ -633,10 +632,6 @@ button {
   color: rgba(248, 246, 240, 0.6);
   font-size: 13px;
   margin: 0;
-}
-.event-place {
-  color: rgba(248, 246, 240, 0.65);
-  line-height: 1.6;
 }
 .event-row a {
   color: var(--sun);
@@ -922,9 +917,6 @@ button {
   }
   .event-row time {
     grid-column: 1 / -1;
-  }
-  .event-place {
-    grid-column: 1;
   }
   .event-row a {
     grid-column: 2;

@@ -512,7 +512,6 @@
   margin: 18px 0;
 }
 
-.admin-record-grid,
 .admin-photo-grid {
   display: grid;
   gap: 16px;
