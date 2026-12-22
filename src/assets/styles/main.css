@@ -934,6 +934,16 @@ button {
     margin-top: 25px;
     justify-content: center;
   }
+
+  .gallery-controls button {
+    height: 60px;
+    width: 60px;
+  }
+
+  .gallery-controls span {
+    font-size: 30px;
+  }
+
   .gallery-frame {
     height: 100vw;
   }
