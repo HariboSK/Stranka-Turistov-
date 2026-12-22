@@ -1770,7 +1770,7 @@ body:has(.section-pad) .wave-top {
 
 .kst-consent-trigger {
   align-items: center;
-  background: var(--moss);
+  background: var(--cream);
   border: 1px solid var(--cream);
   border-radius: 50%;
   bottom: 20px;
