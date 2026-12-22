@@ -932,6 +932,7 @@ button {
   }
   .gallery-controls {
     margin-top: 25px;
+    justify-content: center;
   }
   .gallery-frame {
     height: 100vw;
