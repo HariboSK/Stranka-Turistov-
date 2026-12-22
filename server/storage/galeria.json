@@ -5,17 +5,17 @@
     "month": 9,
     "photos": [
       {
-        "src": "/IMG/1797534571189-cycle1.png",
+        "src": "IMG/OptimalizovaneFotografie/Fotka11.webp",
         "title": "Západ slnka nad horami",
         "description": "Večerné svetlo sa stráca za horskými štítmi a krajinu zalieva teplý odtieň zapadajúceho slnka."
       },
       {
-        "src": "/IMG/Strazovsky_vrch_.jpg",
+        "src": "IMG/OptimalizovaneFotografie/Fotka10.webp",
         "title": "Strážovský vrch",
         "description": "Pohľad na Strážovský vrch a jeho výrazný horský hrebeň."
       },
       {
-        "src": "/IMG/kackar-mountains-9655200.webp",
+        "src": "IMG/OptimalizovaneFotografie/Fotka9.webp",
         "title": "Horská cesta",
         "description": "Vysoké skalnaté štíty vystupujú nad horským terénom pri západe slnka."
       }
@@ -28,17 +28,17 @@
     "month": 6,
     "photos": [
       {
-        "src": "/IMG/lake-8305673.webp",
+        "src": "IMG/OptimalizovaneFotografie/Fotka8.jpg",
         "title": "Tiché horské jazero",
         "description": "Pokojná vodná hladina pod zelenými kopcami a vzdialenými horskými hrebeňmi."
       },
       {
-        "src": "/IMG/kackar-mountains-9655200.webp",
+        "src": "IMG/OptimalizovaneFotografie/Fotka7.webp",
         "title": "Vysoké Tatry",
         "description": "Vysoké skalnaté štíty vystupujú nad horským terénom pri západe slnka."
       },
       {
-        "src": "/IMG/mount-fuji-8010752_1920.jpg",
+        "src": "IMG/OptimalizovaneFotografie/Fotka6.webp",
         "title": "Horská krajina",
         "description": "Skalnatý horský hrebeň sa vynára spod hustých oblakov."
       }
@@ -51,22 +51,22 @@
     "month": 10,
     "photos": [
       {
-        "src": "/IMG/mountain-9761503.webp",
+        "src": "IMG/OptimalizovaneFotografie/Fotka5.webp",
         "title": "Prírodné krásy",
         "description": "Zasnežené vrcholy sa odrážajú v pokojnej hladine horského jazera."
       },
       {
-        "src": "/IMG/hory_zapad_2.webp",
+        "src": "IMG/OptimalizovaneFotografie/Fotka4.webp",
         "title": "Západ slnka",
         "description": "Večerné svetlo sa stráca za horskými štítmi a krajinu zalieva teplý odtieň zapadajúceho slnka."
       },
       {
-        "src": "/IMG/mountains-8379756_1920.jpg",
+        "src": "IMG/OptimalizovaneFotografie/Fotka3.webp",
         "title": "Horské slnko",
         "description": "Slnečné lúče osvetľujú skalnaté štíty nad tmavými horskými lesmi."
       },
       {
-        "src": "/IMG/south-tyrol-8023224_1920.jpg",
+        "src": "IMG/OptimalizovaneFotografie/Fotka2.webp",
         "title": "Južný Tirol",
         "description": "Horský hrebeň sa dvíha nad lesnatými svahmi v pokojnom večernom svetle."
       }
@@ -79,7 +79,7 @@
     "month": 12,
     "photos": [
       {
-        "src": "/IMG/1797527177282-07_interier_celkovy_zboku.png",
+        "src": "IMG/OptimalizovaneFotografie/Fotka1.webp",
         "title": "fdsadsad",
         "description": "asdasdasdsad"
       }
