@@ -27,7 +27,7 @@ const stats = [
 
           <div class="onas-hero-image">
             <img
-              src="/IMG/javorak_tribeč.jpeg"
+              src="/IMG/OptimalizovaneFotografie/Fotka9.webp"
               alt="Turistický chodník v pohorí Tribeč"
               decoding="async"
               fetchpriority="high"
@@ -52,7 +52,7 @@ const stats = [
         <div class="section-content">
           <div class="about-image-wrapper">
             <img
-              src="/IMG/Strazovsky_vrch_.jpg"
+              src="/IMG/OptimalizovaneFotografie/Fotka10.webp"
               alt="Strážovský vrch"
               class="about-image"
               loading="lazy"
