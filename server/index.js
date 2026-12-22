@@ -777,9 +777,12 @@ app.post('/api/client-error', async (request, response, next) => {
       return response.status(400).json({ message: 'Chýba popis chyby.' })
     }
 
-    const errors = JSON.parse(await readFile(clientErrorsFile, 'utf8'))
-    if (!Array.isArray(errors)) {
-      throw new Error('Súbor ClientError.json musí obsahovať JSON pole.')
+    let errors = []
+    try {
+      const savedErrors = JSON.parse(await readFile(clientErrorsFile, 'utf8'))
+      if (Array.isArray(savedErrors)) errors = savedErrors
+    } catch (error) {
+      if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error
     }
 
     errors.push({

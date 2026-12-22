@@ -1,33 +1,11 @@
 <script setup>
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useAuthStore } from '../stores/auth'
-import { fetchEvents } from '../services/eventService'
-import { fetchFavorites } from '../services/favoritesService'
-import { removeFavorite } from '../services/favoritesService'
-import { useRouter ,RouterLink, RouterView } from 'vue-router'
+import { useRouter, RouterLink, RouterView } from 'vue-router'
 
 const router = useRouter()
-
 const authStore = useAuthStore()
-const favoriteEvents = ref([])
-const chybaOblubene = ref('')
 const logoutError = ref('')
-
-async function odstranitAkciu(eventId) {
-  chybaOblubene.value = ''
-
-  try {
-    const aktualneIds = await removeFavorite(eventId)
-
-    favoriteEvents.value = favoriteEvents.value.filter((event) =>
-      aktualneIds.includes(event.id)
-    )
-  } catch (error) {
-    chybaOblubene.value = error instanceof Error
-      ? error.message
-      : 'Akciu sa nepodarilo odobrať.'
-  }
-}
 
 async function logout() {
   logoutError.value = ''
@@ -39,19 +17,6 @@ async function logout() {
     logoutError.value = error instanceof Error ? error.message : 'Odhlásenie sa nepodarilo.'
   }
 }
-
-onMounted(async () => {
-  const [favoriteIds, events] = await Promise.all([
-    fetchFavorites(),
-    fetchEvents(),
-  ])
-
-  favoriteEvents.value = events.filter((event) =>
-    favoriteIds.includes(event.id)
-  )
-
-  console.log(favoriteEvents.value)
-})
 </script>
 
 <template>
