@@ -147,7 +147,7 @@ button {
   background:
     linear-gradient(var(--ink), var(--ink)) 0 100% / 0 100% no-repeat,
     var(--sun);
-  color: var(--ink);
+  color: var(--cream);
   margin-left: 8px;
   overflow: hidden;
   padding: 13px 15px;

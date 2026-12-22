@@ -1,12 +1,12 @@
 .header-ostatne:not(.header-home) .title-name h1,
 .header-ostatne:not(.header-home) .nav-link {
-  color: var(--ink) !important;
+  color: var(--sun) !important;
 }
 .header-ostatne:not(.header-home) .nav-link:hover {
-  color: var(--olive-dark) !important;
+  color: var(--sun) !important;
 }
 .header-ostatne:not(.header-home) .menu-button button {
-  color: var(--ink) !important;
+  color: var(--sun) !important;
 }
 .onas-hero {
   background: var(--paper);
@@ -120,6 +120,7 @@
   color: var(--sun-light);
 }
 .stats-title {
+  margin-top: 20px;
   margin-bottom: 52px;
 }
 .stats-container {

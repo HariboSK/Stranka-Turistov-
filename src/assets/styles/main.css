@@ -537,8 +537,10 @@ button {
 .featured-date span,
 .countdown span,
 .countdown small {
-  font: 9px monospace;
-  letter-spacing: 0.13em;
+  font: 20px monospace;
+  letter-spacing: 0.20em;
+  margin-top: 6px;
+  gap: 6px;
 }
 .featured-date span {
   margin-top: 18px;
@@ -1776,7 +1778,7 @@ body:has(.section-pad) .wave-top {
   color: var(--cream);
   cursor: pointer;
   display: flex;
-  height: 46px;
+  height: 60px;
   justify-content: center;
   padding: 0;
   position: fixed;
@@ -1785,7 +1787,7 @@ body:has(.section-pad) .wave-top {
     background 0.2s ease,
     color 0.2s ease,
     transform 0.2s ease;
-  width: 46px;
+  width: 60px;
   z-index: 2147483000;
 }
 
@@ -1800,14 +1802,10 @@ body:has(.section-pad) .wave-top {
   outline-offset: 3px;
 }
 
-.kst-consent-trigger svg {
-  fill: none;
-  height: 22px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.7;
-  width: 22px;
+.kst-consent-trigger img {
+  height: 32px;
+  width: 32px;
+  object-fit: contain;
 }
 
 .kst-consent-panel strong {

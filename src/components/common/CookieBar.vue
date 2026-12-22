@@ -67,12 +67,7 @@ function updateMapConsent(event) {
     title="Nastavenia cookies"
     @click="reopenCookieSettings"
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M20 13a8.5 8.5 0 1 1-9-9 4.5 4.5 0 0 0 9 9Z" />
-      <circle cx="8.5" cy="12.5" r="1" />
-      <circle cx="12" cy="16" r="1" />
-      <circle cx="8" cy="8.5" r="1" />
-    </svg>
+    <img src="/IMG/OptimalizovaneFotografie/cookies.png" alt="" aria-hidden="true" />
   </button>
 
   <div v-if="cookiesVisible" class="kst-consent-panel" role="dialog" aria-label="Nastavenie cookies">
