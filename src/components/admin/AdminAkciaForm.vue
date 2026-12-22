@@ -146,7 +146,7 @@ async function submitForm() {
         <v-text-field
           v-model="form.image"
           label="Adresa obrázka"
-          placeholder="/IMG/nazov-suboru.webp"
+          placeholder="/IMG/OptimalizovaneFotografie/nazov-suboru.webp"
           hint="Zadajte cestu k obrázku alebo jeho URL."
           persistent-hint
           variant="outlined"

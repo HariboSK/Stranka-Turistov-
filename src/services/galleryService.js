@@ -26,7 +26,15 @@ export async function fetchGalleryCollections() {
     }
   }
 
-  return collections
+  return collections.map((collection) => ({
+    ...collection,
+    photos: collection.photos.map((photo) => ({
+      ...photo,
+      src: photo.src.startsWith('/') || /^https?:\/\//i.test(photo.src)
+        ? photo.src
+        : `/${photo.src}`,
+    })),
+  }))
 }
 
 export async function fetchGalleryPhotos() {

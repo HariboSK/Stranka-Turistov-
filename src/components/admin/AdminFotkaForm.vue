@@ -184,7 +184,7 @@ function submitForm() {
           v-model="form.src"
           type="text"
           name="src"
-          placeholder="/IMG/nazov-suboru.webp alebo https://"
+          placeholder="/IMG/OptimalizovaneFotografie/nazov-suboru.webp alebo https://"
         />
         <small>Použite existujúcu cestu alebo vložte URL obrázka.</small>
       </label>

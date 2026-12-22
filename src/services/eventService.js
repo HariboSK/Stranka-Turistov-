@@ -9,7 +9,12 @@ export async function fetchEvents() {
     throw new Error('Server vrátil neplatný zoznam akcií.')
   }
 
-  return events
+  return events.map((event) => ({
+    ...event,
+    image: event.image && !event.image.startsWith('/') && !/^https?:\/\//i.test(event.image)
+      ? `/${event.image}`
+      : event.image,
+  }))
 }
 
 export async function createEvent(event) {

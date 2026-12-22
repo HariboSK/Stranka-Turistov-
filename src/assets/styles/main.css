@@ -1736,7 +1736,7 @@ body:has(.section-pad) .wave-top {
   padding: 20px 24px;
   position: fixed;
   right: 22px;
-  z-index: 20;
+  z-index: 2147483000;
 }
 
 .cookie-reopen {
@@ -1759,7 +1759,7 @@ body:has(.section-pad) .wave-top {
     color 0.2s ease,
     transform 0.2s ease;
   width: 46px;
-  z-index: 20;
+  z-index: 2147483000;
 }
 
 .cookie-reopen:hover {

@@ -31,9 +31,20 @@ const contactFile = new URL('./storage/formular.json', import.meta.url)
 const reportFile = new URL('./storage/NahlasenieChyby.json', import.meta.url)
 const clientErrorsFile = new URL('./storage/ClientError.json', import.meta.url)
 
-// Priečinok na nahrané obrázky galérie (../public/IMG/)
+// Nové obrázky ukladaj spolu s optimalizovanými fotografiami.
 const uploadDir = new URL('../public/IMG/', import.meta.url)
 const uploadDirPath = fileURLToPath(uploadDir)
+const optimizedImagesDirPath = path.join(uploadDirPath, 'OptimalizovaneFotografie')
+
+function normalizeStoredImageSrc(src) {
+  if (typeof src !== 'string' || !src || /^https?:\/\//i.test(src)) return src
+  return src.replace(/^\/+/, '')
+}
+
+function toPublicImageSrc(src) {
+  if (typeof src !== 'string' || !src || /^https?:\/\//i.test(src)) return src
+  return `/${src.replace(/^\/+/, '')}`
+}
 
 if (isProduction && !process.env.SESSION_SECRET) {
   throw new Error('V produkcii musí byť nastavená premenná SESSION_SECRET.')
@@ -81,7 +92,7 @@ const eventMonthLabels = [
 const uploadGalleryImage = multer({
   storage: multer.diskStorage({
     destination: (_request, _file, callback) => {
-      callback(null, uploadDirPath)
+      callback(null, optimizedImagesDirPath)
     },
     filename: (_request, file, callback) => {
       const originalExt = path.extname(file.originalname)
@@ -131,6 +142,7 @@ async function readEvents() {
   if (!Array.isArray(events)) {
     throw new Error('Súbor akcie.json musí obsahovať JSON pole.')
   }
+
   return events
 }
 
@@ -143,6 +155,7 @@ async function readGallery() {
   if (!Array.isArray(gallery)) {
     throw new Error('Súbor galeria.json musí obsahovať JSON pole.')
   }
+
   return gallery
 }
 
@@ -184,8 +197,16 @@ function getNextGalleryId(gallery) {
 }
 
 function isValidImageSrc(value) {
+  if (value.startsWith('IMG/OptimalizovaneFotografie/')) {
+    return !value.includes('..') && !value.includes('?') && !value.includes('#')
+  }
   if (value.startsWith('/')) {
-    return !value.startsWith('//')
+    return (
+      value.startsWith('/IMG/OptimalizovaneFotografie/') &&
+      !value.includes('..') &&
+      !value.includes('?') &&
+      !value.includes('#')
+    )
   }
 
   try {
@@ -199,7 +220,7 @@ function isValidImageSrc(value) {
 async function deleteUnusedImageFile(src, gallery) {
   if (
     typeof src !== 'string' ||
-    !src.startsWith('/IMG/') ||
+    !(src.startsWith('/IMG/') || src.startsWith('IMG/')) ||
     src.includes('?') ||
     src.includes('#')
   ) {
@@ -208,14 +229,15 @@ async function deleteUnusedImageFile(src, gallery) {
 
   const isUsedInGallery = gallery.some(
     (entry) =>
-      Array.isArray(entry?.photos) && entry.photos.some((photo) => photo?.src === src),
+      Array.isArray(entry?.photos) &&
+      entry.photos.some((photo) => photo?.src === normalizeStoredImageSrc(src)),
   )
   if (isUsedInGallery) return
 
   const events = await readEvents()
-  if (events.some((event) => event?.image === src)) return
+  if (events.some((event) => event?.image === normalizeStoredImageSrc(src))) return
 
-  const relativeSrc = src.slice('/IMG/'.length)
+  const relativeSrc = src.startsWith('/IMG/') ? src.slice('/IMG/'.length) : src.slice('IMG/'.length)
   if (!relativeSrc || relativeSrc.includes('\0')) return
 
   const resolvedPath = path.resolve(uploadDirPath, relativeSrc)
@@ -269,6 +291,7 @@ function normalizeEventInput(input) {
       ...Object.fromEntries(
         optionalEventFields.map((field) => [field, input[field]?.trim() || '']),
       ),
+      image: normalizeStoredImageSrc(input.image?.trim() || ''),
     },
   }
 }
@@ -411,7 +434,16 @@ app.get('/api/trasy', async (_request, response, next) => {
 // Načítanie galérie z galeria.json
 app.get('/api/galeria', async (_request, response, next) => {
   try {
-    return response.json(await readGallery())
+    const gallery = await readGallery()
+    return response.json(
+      gallery.map((collection) => ({
+        ...collection,
+        photos: collection.photos.map((photo) => ({
+          ...photo,
+          src: toPublicImageSrc(photo.src),
+        })),
+      })),
+    )
   } catch (error) {
     return next(error)
   }
@@ -428,7 +460,8 @@ app.get('/api/settings', async (_request, response, next) => {
 // Načítanie zoznamu akcií z akcie.json
 app.get('/api/events', async (_request, response, next) => {
   try {
-    return response.json(await readEvents())
+    const events = await readEvents()
+    return response.json(events.map((event) => ({ ...event, image: toPublicImageSrc(event.image) })))
   } catch (error) {
     return next(error)
   }
@@ -864,7 +897,7 @@ app.post('/api/admin/events', async (request, response, next) => {
     const newEvent = { id: getNextId(events), ...result.event }
     events.push(newEvent)
     await writeEvents(events)
-    return response.status(201).json(newEvent)
+    return response.status(201).json({ ...newEvent, image: toPublicImageSrc(newEvent.image) })
   } catch (error) {
     return next(error)
   }
@@ -892,7 +925,7 @@ app.put('/api/admin/events/:eventId', async (request, response, next) => {
     const updatedEvent = { id: eventId, ...result.event }
     events[eventIndex] = updatedEvent
     await writeEvents(events)
-    return response.json(updatedEvent)
+    return response.json({ ...updatedEvent, image: toPublicImageSrc(updatedEvent.image) })
   } catch (error) {
     return next(error)
   }
@@ -922,7 +955,9 @@ app.post('/api/admin/galeria', (request, response, next) => {
       const year = Number(request.body?.year)
       const month = Number(request.body?.month)
       const manualSrc = String(request.body?.src ?? '').trim()
-      const src = request.file ? `/IMG/${request.file.filename}` : manualSrc
+      const src = request.file
+        ? `IMG/OptimalizovaneFotografie/${request.file.filename}`
+        : normalizeStoredImageSrc(manualSrc)
 
       if (!collection || !title) {
         await cleanupUploadedFile()
@@ -971,7 +1006,7 @@ app.post('/api/admin/galeria', (request, response, next) => {
       await writeGallery(gallery)
       return response.status(201).json({
         entry: targetEntry,
-        photo: newPhoto,
+        photo: { ...newPhoto, src: toPublicImageSrc(newPhoto.src) },
         createdCollection: isNewCollection,
       })
     } catch (error) {
@@ -1002,7 +1037,7 @@ app.put('/api/admin/galeria/photo', (request, response, next) => {
 
     try {
       const originalCollectionId = Number(request.body?.originalCollectionId)
-      const originalSrc = String(request.body?.originalSrc ?? '').trim()
+      const originalSrc = normalizeStoredImageSrc(String(request.body?.originalSrc ?? '').trim())
 
       const collection = String(request.body?.collection ?? '').trim()
       const title = String(request.body?.title ?? '').trim()
@@ -1010,7 +1045,9 @@ app.put('/api/admin/galeria/photo', (request, response, next) => {
       const year = Number(request.body?.year)
       const month = Number(request.body?.month)
       const manualSrc = String(request.body?.src ?? '').trim()
-      const newSrc = request.file ? `/IMG/${request.file.filename}` : manualSrc
+      const newSrc = request.file
+        ? `IMG/OptimalizovaneFotografie/${request.file.filename}`
+        : normalizeStoredImageSrc(manualSrc)
 
       if (!Number.isSafeInteger(originalCollectionId) || originalCollectionId < 1 || !originalSrc || !collection || !title) {
         await cleanupUploadedFile()
@@ -1084,7 +1121,7 @@ app.put('/api/admin/galeria/photo', (request, response, next) => {
         await deleteUnusedImageFile(originalSrc, gallery)
       }
 
-      return response.json({ entry: targetEntry, photo: updatedPhoto })
+      return response.json({ entry: targetEntry, photo: { ...updatedPhoto, src: toPublicImageSrc(updatedPhoto.src) } })
     } catch (error) {
       await cleanupUploadedFile()
       return next(error)
@@ -1170,7 +1207,8 @@ app.delete('/api/admin/events/:eventId', async (request, response, next) => {
 // Odstránenie jednej fotky (ak bola posledná v kolekcii, odstráni sa aj kolekcia)
 app.delete('/api/admin/galeria/photo', async (request, response, next) => {
   try {
-    const { collectionId, src } = request.body ?? {}
+    const { collectionId } = request.body ?? {}
+    const src = normalizeStoredImageSrc(String(request.body?.src ?? ''))
     if (!Number.isSafeInteger(Number(collectionId)) || Number(collectionId) < 1 || !src) {
       return response.status(400).json({ message: 'Chýbajú údaje o fotografii.' })
     }
@@ -1254,6 +1292,7 @@ app.use((error, _request, response, _next) => {
 })
 
 await mkdir(uploadDirPath, { recursive: true })
+await mkdir(optimizedImagesDirPath, { recursive: true })
 await migrateLegacyPasswords()
 
 app.listen(port, () => {

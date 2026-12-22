@@ -58,6 +58,7 @@ function updateMapConsent(event) {
 </script>
 
 <template>
+  <Teleport to="body">
   <button
     v-if="!cookiesVisible"
     type="button"
@@ -120,4 +121,5 @@ function updateMapConsent(event) {
     </div>
     <p v-if="saveError" role="alert">{{ saveError }}</p>
   </div>
+  </Teleport>
 </template>
