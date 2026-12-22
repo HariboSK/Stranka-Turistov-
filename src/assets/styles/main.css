@@ -562,11 +562,13 @@ button {
   max-width: 460px;
 }
 .event-meta {
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 13px;
   font: 20px monospace;
-  color: var(--forest);
-  gap: 15px;
-  margin-top: 35px;
-  grid-column: 3;
+  display: flex;
 }
 
 .event-bring {
