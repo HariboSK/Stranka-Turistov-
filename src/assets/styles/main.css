@@ -562,12 +562,13 @@ button {
   max-width: 460px;
 }
 .event-meta {
-  display: flex;
   font: 20px monospace;
   color: var(--forest);
-  gap: 28px;
-  margin-top: 27px;
+  gap: 15px;
+  margin-top: 35px;
+  grid-column: 3;
 }
+
 .event-bring {
   border-left: 3px solid var(--moss);
   display: flex;
@@ -578,8 +579,8 @@ button {
 }
 .event-bring strong {
   color: var(--moss);
-  font: 10px monospace;
-  letter-spacing: 0.12em;
+  font: 15px monospace;
+  letter-spacing: 0.10em;
 }
 .event-bring span {
   font-size: 14px;
@@ -760,11 +761,12 @@ button {
   }
 
   .hero-news {
+    background-color: rgba(0, 0, 0, 0.733);
     gap: 9px;
     left: 20px;
     padding: 9px 12px;
     right: 20px;
-    top: 110px;
+    top: 150px;
   }
 
   .hero-contours {
@@ -846,7 +848,6 @@ button {
     display: none;
   }
 
-  /* Interné stránky používajú svetlý papier, preto musia mať tmavú navigáciu. */
   .header-ostatne:not(.header-home) {
     background: var(--paper);
     color: var(--ink);
@@ -895,10 +896,11 @@ button {
     padding: 17px 25px;
   }
   .featured-date strong {
-    font-size: 45px;
+    font-size: 40px;
   }
   .featured-date span {
     margin-top: 5px;
+    font-size: 30px;
     text-align: left;
   }
   .featured-info {
@@ -1240,7 +1242,7 @@ button {
     transform 0.25s ease;
 }
 .nav-side-link:hover {
-  background: var(--olive-light);
+  background-color: var(--forest);
   color: var(--olive-dark);
   transform: translateX(4px);
 }
@@ -1366,6 +1368,11 @@ body:has(.section-pad) .wave-top {
   margin: 0;
 }
 
+.section-heading h2 {
+    grid-column: 10;
+    margin-bottom: 0;
+}
+
 @media (max-width: 760px) {
   .header-content {
     align-items: center;
@@ -1423,6 +1430,13 @@ body:has(.section-pad) .wave-top {
   z-index: 20;
 }
 
+.event-meta {
+  font: 15px monospace;
+  color: var(--forest);
+  gap: 28px;
+  margin-top: 27px;
+}
+
 .header-ostatne .navbar li:not(:nth-last-child(2)) > .nav-link.router-link-exact-active,
 .header-ostatne .navbar li:not(:nth-last-child(2)) > .nav-link.is-current-page,
 .header-ostatne .skrytyNav li:not(:nth-last-child(2)) > .nav-link.router-link-exact-active,
@@ -1439,8 +1453,8 @@ body:has(.section-pad) .wave-top {
 
 .header-ostatne .navbar-side .nav-side-link.router-link-active,
 .header-ostatne .navbar-side .nav-side-link.router-link-exact-active {
-  background: var(--olive-light);
-  color: var(--sun);
+  background: var(--moss);
+  color: var(--footer-text);
 }
 
 @media (min-width: 861px) and (max-width: 1120px) {
