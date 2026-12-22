@@ -1721,7 +1721,7 @@ body:has(.section-pad) .wave-top {
 }
 
 /* COOKIE LISTA */
-.cookies-bar {
+.kst-consent-panel {
   align-items: center;
   background: var(--cream);
   border: 1px solid rgba(23, 35, 29, 0.18);
@@ -1739,7 +1739,7 @@ body:has(.section-pad) .wave-top {
   z-index: 2147483000;
 }
 
-.cookie-reopen {
+.kst-consent-trigger {
   align-items: center;
   background: var(--moss);
   border: 1px solid var(--cream);
@@ -1762,18 +1762,18 @@ body:has(.section-pad) .wave-top {
   z-index: 2147483000;
 }
 
-.cookie-reopen:hover {
+.kst-consent-trigger:hover {
   background: var(--sun);
   color: var(--ink);
   transform: translateY(-2px);
 }
 
-.cookie-reopen:focus-visible {
+.kst-consent-trigger:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
-.cookie-reopen svg {
+.kst-consent-trigger svg {
   fill: none;
   height: 22px;
   stroke: currentColor;
@@ -1783,27 +1783,27 @@ body:has(.section-pad) .wave-top {
   width: 22px;
 }
 
-.cookies-bar strong {
+.kst-consent-panel strong {
   font:
     700 20px 'Playfair Display',
     serif;
 }
 
-.cookies-bar p {
+.kst-consent-panel p {
   font-size: 12px;
   line-height: 1.5;
   margin: 6px 0 0;
   max-width: 410px;
 }
 
-.cookies-actions {
+.kst-consent-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;
 }
 
-.cookies-btn {
+.kst-consent-button {
   border: 1px solid var(--ink);
   cursor: pointer;
   font-size: 10px;
@@ -1812,23 +1812,23 @@ body:has(.section-pad) .wave-top {
   text-transform: uppercase;
 }
 
-.cookies-btn-accept {
+.kst-consent-button-accept {
   background: var(--moss);
   color: var(--cream);
 }
 
-.cookies-btn-reject,
-.cookies-btn-settings {
+.kst-consent-button-reject,
+.kst-consent-button-settings {
   background: transparent;
   color: var(--ink);
 }
 
-.cookies-btn:hover {
+.kst-consent-button:hover {
   background: var(--sun);
   color: var(--ink);
 }
 
-.cookie-settings {
+.kst-consent-options {
   background: var(--paper);
   border: 1px solid var(--line);
   bottom: calc(100% + 10px);
@@ -1840,7 +1840,7 @@ body:has(.section-pad) .wave-top {
   right: 0;
 }
 
-.cookie-settings label {
+.kst-consent-options label {
   font-size: 11px;
   white-space: nowrap;
 }
@@ -1918,7 +1918,7 @@ body:has(.section-pad) .wave-top {
     justify-content: flex-start;
   }
 
-  .cookies-bar {
+  .kst-consent-panel {
     align-items: stretch;
     bottom: 10px;
     flex-direction: column;
@@ -1928,16 +1928,16 @@ body:has(.section-pad) .wave-top {
     right: 10px;
   }
 
-  .cookie-reopen {
+  .kst-consent-trigger {
     bottom: 12px;
     right: 12px;
   }
 
-  .cookies-actions {
+  .kst-consent-actions {
     justify-content: stretch;
   }
 
-  .cookies-actions .cookies-btn {
+  .kst-consent-actions .kst-consent-button {
     flex: 1;
   }
 }

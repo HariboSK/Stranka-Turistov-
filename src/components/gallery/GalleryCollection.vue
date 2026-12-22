@@ -58,7 +58,7 @@ onUnmounted(() => {
           :key="`${photo.src}-${index}`"
           class="collection-modal-photo"
         >
-          <img :src="photo.src" :alt="photo.title || photo.description || collection.collection" />
+          <img :src="photo.src" :alt="photo.title || photo.description || collection.collection" loading="lazy"/>
           <figcaption>
             <strong v-if="photo.title">{{ photo.title }}</strong>
             <span v-if="photo.description">{{ photo.description }}</span>

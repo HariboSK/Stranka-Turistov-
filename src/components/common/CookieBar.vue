@@ -62,7 +62,7 @@ function updateMapConsent(event) {
   <button
     v-if="!cookiesVisible"
     type="button"
-    class="cookie-reopen"
+    class="kst-consent-trigger"
     aria-label="Otvoriť nastavenia cookies"
     title="Nastavenia cookies"
     @click="reopenCookieSettings"
@@ -75,7 +75,7 @@ function updateMapConsent(event) {
     </svg>
   </button>
 
-  <div v-if="cookiesVisible" class="cookies-bar" role="dialog" aria-label="Nastavenie cookies">
+  <div v-if="cookiesVisible" class="kst-consent-panel" role="dialog" aria-label="Nastavenie cookies">
     <div>
       <strong>Používame cookies</strong>
       <p>
@@ -83,22 +83,22 @@ function updateMapConsent(event) {
         voliteľné.
       </p>
     </div>
-    <div class="cookies-actions">
-      <button type="button" class="cookies-btn cookies-btn-settings" @click="openCookieSettings">
+    <div class="kst-consent-actions">
+      <button type="button" class="kst-consent-button kst-consent-button-settings" @click="openCookieSettings">
         Nastaviť
       </button>
       <button
         type="button"
-        class="cookies-btn cookies-btn-reject"
+        class="kst-consent-button kst-consent-button-reject"
         @click="saveChoice({ analytics: false, rememberMe: false, mapyCookies: false })"
       >
         Odmietnuť
       </button>
-      <button type="button" class="cookies-btn cookies-btn-accept" @click="saveChoice({ analytics: true, rememberMe: true, mapyCookies: true })">
+      <button type="button" class="kst-consent-button kst-consent-button-accept" @click="saveChoice({ analytics: true, rememberMe: true, mapyCookies: true })">
         Prijať cookies
       </button>
     </div>
-    <div v-if="cookieSettingsOpen" class="cookie-settings">
+    <div v-if="cookieSettingsOpen" class="kst-consent-options">
       <label><input type="checkbox" checked disabled /> Nevyhnutné cookies</label>
       <label><input type="checkbox" v-model="analyticsEnabled" /> Analytické cookies</label>
       <label
@@ -113,7 +113,7 @@ function updateMapConsent(event) {
       </label>
       <button
         type="button"
-        class="cookies-btn cookies-btn-accept"
+        class="kst-consent-button kst-consent-button-accept"
         @click="saveChoice({ analytics: analyticsEnabled, rememberMe: rememberMeEnabled, mapyCookies: mapyCookiesEnabled })"
       >
         Uložiť nastavenia
