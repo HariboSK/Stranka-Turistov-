@@ -98,7 +98,7 @@ function toggleMap(index) {
           <div class="route-map">
             <div v-if="!activeMaps[index]" class="map-placeholder">
               <img
-                src="/IMG/screenshot maps.png"
+                src="/IMG/OptimalizovaneFotografie/MapyPreview.png"
                 :alt="`Náhľad mapy: ${trasa.nazov}`"
                 loading="lazy"
               />

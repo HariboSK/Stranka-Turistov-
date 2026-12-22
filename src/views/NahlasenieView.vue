@@ -97,7 +97,7 @@ async function submitContact(event) {
 
 <style scoped>
 .report-page {
-  background: url('/IMG/mountain-clouds.jpg') center / cover no-repeat;
+  background: url('/IMG/OptimalizovaneFotografie/KontaktPozadie.webp') center / cover no-repeat;
   display: flex;
   flex-direction: column;
   height: 100vh;

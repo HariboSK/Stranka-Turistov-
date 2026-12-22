@@ -71,7 +71,7 @@ onUnmounted(() => {
   <main>
     <section class="banner-section">
       <div class="banner-image">
-        <img src="/IMG/galeria_hero-optimized.webp" alt="Horská krajina" class="hero-img" />
+        <img src="/IMG/OptimalizovaneFotografie/GaleriaHeroLes.webp" alt="Horská krajina" class="hero-img" />
         <div class="banner-text">
           <h1>GALÉRIA</h1>
         </div>

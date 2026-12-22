@@ -88,7 +88,7 @@ button {
       rgba(3, 10, 14, 0.5) 43%,
       rgba(3, 10, 14, 0.08) 100%
     ),
-    url('/IMG/herov1.webp') center / cover;
+    url('/IMG/OptimalizovaneFotografie/HeroHomePage.webp') center / cover;
   color: var(--cream);
   display: flex;
   flex-direction: column;
