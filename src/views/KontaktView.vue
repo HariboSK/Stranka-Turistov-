@@ -44,7 +44,7 @@ async function submitContact(event) {
         <p class="kontakt-popis">
           Máte otázky? Chcete sa pripojiť k nám? Napíšte nám a ozveme sa vám.
         </p>
-
+        
         <div class="kontakt-container">
           <form class="contact-form" id="contactForm" novalidate @submit.prevent="submitContact">
             <div class="form-group">
@@ -89,7 +89,7 @@ async function submitContact(event) {
             <p v-if="formError" class="error-message" role="alert">{{ formError }}</p>
           </form>
           <img
-            src="/IMG/maskot/MaskotKontaktPage.png"
+            src="/IMG/maskot/MaskotSLogomKlubu.webp"
             alt="Maskot turistov"
             class="kontakt-maskot"
           />

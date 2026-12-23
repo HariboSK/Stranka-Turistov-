@@ -1164,7 +1164,7 @@ button {
 }
 
 .skrytyNav li:nth-last-child(2) .nav-link:hover {
-  color: var(--sun);
+  color: var(--ink);
   background-size:
     100% 100%,
     auto;
@@ -1803,8 +1803,8 @@ body:has(.section-pad) .wave-top {
 }
 
 .kst-consent-trigger img {
-  height: 32px;
-  width: 32px;
+  height: 45px;
+  width: 45px;
   object-fit: contain;
 }
 
