@@ -209,6 +209,7 @@ button {
 }
 .hero-content h1,
 .section-heading h2,
+.section-heading-secondary h2,
 .split-heading h2,
 .gallery-heading h2,
 .routes h2,
@@ -504,6 +505,18 @@ button {
   grid-row: 2;
   margin-bottom: 0;
 }
+.section-heading-secondary {
+  align-items: start;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.section-heading-secondary h2 {
+  grid-column: 1;
+  grid-row: 1;
+  margin-bottom: 0;
+}
+
 .section-heading p {
   color: rgba(248, 246, 240, 0.62);
   font-size: 20px;

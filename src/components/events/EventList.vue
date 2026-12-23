@@ -145,6 +145,10 @@ onUnmounted(() => {
         </div>
       </div>
 
+      <div class="section-heading-secondary">
+        <h2>Ďalšie akcie</h2>
+      </div>
+
       <img
         class="featured-image"
         :src="upcomingEvent.image"

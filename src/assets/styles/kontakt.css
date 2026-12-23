@@ -170,10 +170,10 @@ body:has(.kontakt-section) .footer-section {
     grid-template-columns: 1fr;
   }
   .kontakt-maskot {
-    bottom: -20%;
+    bottom: -9%;
     height: auto;
     margin: 28px auto -40px;
-    max-width: 220px;
+    max-width: 300px;
     position: relative;
     right: auto;
     width: 100%;
