@@ -163,6 +163,9 @@ onUnmounted(() => {
         </b>
       </div>
     </article>
+    <div class="section-heading-secondary">
+      <h2>Ďalšie akcie</h2>
+    </div>
 
     <div class="event-list">
       <EventCard
@@ -172,8 +175,4 @@ onUnmounted(() => {
       />
     </div>
   </section>
-  <div class="section-heading-secondary">
-    <h2>Ďalšie akcie</h2>
-  </div>
-
 </template>
