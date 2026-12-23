@@ -105,7 +105,7 @@ onUnmounted(() => {
   >
     <div class="section-heading">
       <div class="section-label">02 / V KALENDÁRI</div>
-      <h2>Čo nás čaká</h2>
+      <h2>Čo nás čaká najbližšie</h2>
     </div>
 
     <p v-if="loading" role="status">Načítavam akcie…</p>
