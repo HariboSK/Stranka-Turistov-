@@ -499,7 +499,8 @@ button {
   align-items: end;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 15px;
+  padding-bottom: 10px;
+  padding-top: 10px;
 }
 .section-heading h2 {
   grid-column: 1;
